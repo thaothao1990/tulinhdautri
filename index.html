@@ -1,0 +1,3305 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FLAPPY ĐẤU TRÍ — TỨ LINH ĐẠI CHIẾN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0b0e1a;
+      --panel-bg: #14192d;
+      --card-bg: #1a213b;
+      --gold: #facc15;
+      --gold-deep: #f59e0b;
+      --pink: #ec4899;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1d1a42 0%, var(--bg-dark) 78%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* TOP NAVBAR - CHỈ ĐÚNG 4 TAB CHÍNH */
+    .navbar {
+      background: rgba(11, 14, 26, 0.96);
+      border-bottom: 2px solid var(--gold);
+      box-shadow: 0 4px 26px rgba(250, 204, 21, 0.22);
+      padding: 12px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #059669, #f59e0b);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #facc15, #ec4899, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--cyan);
+      letter-spacing: 1px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      color: #cbd5e1;
+      border: 1.5px solid #2e385c;
+      border-radius: 12px;
+      padding: 10px 15px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--gold);
+      color: #ffffff;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #facc15, #ec4899);
+      color: #0b0e1a;
+      border-color: #fef08a;
+      box-shadow: 0 0 20px rgba(236, 72, 153, 0.45);
+    }
+
+    /* MAIN WRAPPER */
+    .main-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 2px solid #2b3559;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .panel-gold {
+      border-color: var(--gold);
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.14);
+    }
+
+    .panel-cyan {
+      border-color: var(--cyan);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.14);
+    }
+
+    .panel-pink {
+      border-color: var(--pink);
+      box-shadow: 0 0 24px rgba(236, 72, 153, 0.14);
+    }
+
+    .panel-heading {
+      font-size: 1.06rem;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* FORM INPUTS */
+    .student-form-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 1.1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 840px) {
+      .student-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .input-box {
+      width: 100%;
+      background: #0b0e1a;
+      border: 2px solid #2e385c;
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input-box:focus {
+      border-color: var(--cyan);
+    }
+
+    .pin-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pin-input {
+      text-align: center;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      font-weight: 900;
+      color: var(--gold);
+      font-size: 1.1rem;
+    }
+
+    /* BUTTONS */
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55);
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #0b0e1a;
+      border: 1.5px solid #bae6fd;
+    }
+
+    .btn-pink {
+      background: linear-gradient(135deg, #ec4899, #be185d);
+      color: #ffffff;
+      border: 1.5px solid #f9a8d4;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #facc15, #d97706);
+      color: #0b0e1a;
+      border: 1.5px solid #fef08a;
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #047857);
+      color: #ffffff;
+      border: 1.5px solid #6ee7b7;
+    }
+
+    .btn-dark {
+      background: var(--card-bg);
+      color: #e2e8f0;
+      border: 1.5px solid #334155;
+    }
+
+    /* MODE CARDS */
+    .mode-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .mode-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-card {
+      background: var(--card-bg);
+      border: 2px solid #2e385c;
+      border-radius: 14px;
+      padding: 13px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .mode-card.selected {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.24), rgba(56, 189, 248, 0.22));
+      border-color: var(--pink);
+      box-shadow: 0 0 20px rgba(236, 72, 153, 0.35);
+    }
+
+    .mode-title {
+      font-weight: 900;
+      font-size: 0.94rem;
+      color: #ffffff;
+    }
+
+    .mode-desc {
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      margin-top: 3px;
+    }
+
+    /* REMOTE PHONE CONTROLLER PANEL */
+    .remote-pad {
+      background: #0b0e1a;
+      border: 2.5px solid var(--pink);
+      border-radius: 18px;
+      padding: 16px;
+      margin-top: 12px;
+      box-shadow: 0 0 24px rgba(236, 72, 153, 0.28);
+    }
+
+    .remote-flap-btn {
+      width: 100%;
+      padding: 18px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #0b0e1a;
+      border: 2px solid #fef08a;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #92400e;
+      margin-bottom: 12px;
+    }
+
+    .remote-flap-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #92400e;
+    }
+
+    .remote-abcd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .remote-ans-btn {
+      padding: 14px 12px;
+      border-radius: 14px;
+      background: #1a213b;
+      border: 2px solid var(--cyan);
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .remote-ans-btn:active {
+      background: #0284c7;
+    }
+
+    /* 4 CREATURE CARDS */
+    .creatures-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .creatures-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .creature-card {
+      background: linear-gradient(180deg, #1b2342 0%, #0e1324 100%);
+      border: 2.5px solid #2e385c;
+      border-radius: 18px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.18s ease;
+    }
+
+    .creature-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-3px);
+    }
+
+    .creature-card.selected {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.22) 0%, #12172b 100%);
+      box-shadow: 0 0 26px rgba(250, 204, 21, 0.45);
+    }
+
+    .selected-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--gold);
+      color: #0b0e1a;
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 99px;
+      display: none;
+    }
+
+    .creature-card.selected .selected-badge {
+      display: inline-block;
+    }
+
+    .creature-canvas {
+      width: 100%;
+      max-width: 240px;
+      height: 155px;
+      margin: 0 auto 6px;
+      display: block;
+    }
+
+    .c-myth {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--cyan);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .c-name {
+      font-size: 1.06rem;
+      font-weight: 900;
+      color: #ffffff;
+      margin: 2px 0;
+    }
+
+    .c-skill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .p2-selector-bar {
+      margin-top: 14px;
+      background: #0b0e1a;
+      border: 2px solid var(--cyan);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* TEACHER 2-COLUMN LAYOUT */
+    .teacher-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 920px) {
+      .teacher-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .upload-zone {
+      background: #0b0e1a;
+      border: 2.5px dashed var(--cyan);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--gold);
+      background: #10162b;
+    }
+
+    .q-scroll {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+      padding-right: 4px;
+    }
+
+    .q-card {
+      background: #0b0e1a;
+      border: 1.5px solid #2e385c;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.84rem;
+    }
+
+    .q-opts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .q-opt {
+      background: #161d36;
+      padding: 5px 9px;
+      border-radius: 8px;
+      color: #cbd5e1;
+      font-size: 0.8rem;
+    }
+
+    .q-opt.correct {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid #10b981;
+      color: #6ee7b7;
+      font-weight: 800;
+    }
+
+    .pin-hero {
+      font-size: 2.7rem;
+      font-weight: 900;
+      letter-spacing: 8px;
+      color: var(--gold);
+      background: #0b0e1a;
+      border: 2.5px solid var(--pink);
+      border-radius: 16px;
+      padding: 8px 24px;
+      display: inline-block;
+      margin: 8px 0 14px;
+      box-shadow: 0 0 22px rgba(236, 72, 153, 0.35);
+    }
+
+    .qr-white-card {
+      background: #ffffff;
+      padding: 26px;
+      border-radius: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 4px solid var(--gold);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .qr-white-card img,
+    .qr-white-card canvas {
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    /* TV STAGE ARENA */
+    .tv-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .arena-frame {
+      background: #070a14;
+      border: 3px solid var(--cyan);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 0 36px rgba(56, 189, 248, 0.28);
+    }
+
+    .duel-hud {
+      background: linear-gradient(90deg, #0e1326 0%, #1b2242 50%, #0e1326 100%);
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 2px solid #2e385c;
+    }
+
+    .hp-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .hp-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 900;
+    }
+
+    .hp-track {
+      height: 16px;
+      background: #090d1a;
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1.5px solid #3b4670;
+    }
+
+    .hp-fill-p1 {
+      height: 100%;
+      background: linear-gradient(90deg, #059669, #34d399);
+      transition: width 0.25s ease;
+    }
+
+    .hp-fill-p2 {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #ec4899);
+      transition: width 0.25s ease;
+    }
+
+    .live-center {
+      text-align: center;
+      background: #0b0e1a;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 5px 14px;
+    }
+
+    .live-pill {
+      color: #ef4444;
+      font-weight: 900;
+      font-size: 0.78rem;
+      letter-spacing: 1px;
+    }
+
+    .q-banner {
+      background: linear-gradient(90deg, #171d38, #232b52, #171d38);
+      border-bottom: 2px solid var(--gold);
+      padding: 12px 18px;
+      text-align: center;
+    }
+
+    .q-banner-meta {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .q-banner-text {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--gold);
+      margin-top: 3px;
+    }
+
+    .timer-track {
+      height: 6px;
+      background: #0b0e1a;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+      max-width: 560px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444, #facc15, #38bdf8);
+      transition: width 0.25s linear;
+    }
+
+    #arenaCanvas {
+      display: block;
+      width: 100%;
+      height: 490px;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .quick-ans-bar {
+      background: #0e1326;
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      border-top: 2px solid #2e385c;
+    }
+
+    @media (max-width: 720px) {
+      .quick-ans-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .arena-footer {
+      background: #0b0e1a;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-top: 1.5px solid #2e385c;
+    }
+
+    body.tv-fullscreen .navbar {
+      padding: 6px 14px;
+    }
+    body.tv-fullscreen .main-wrap {
+      max-width: 100%;
+      padding: 8px;
+    }
+    body.tv-fullscreen #arenaCanvas {
+      height: 68vh;
+    }
+    body.tv-fullscreen .q-banner-text {
+      font-size: 1.45rem;
+    }
+
+    /* LEADERBOARD TABLE */
+    .table-box {
+      overflow-x: auto;
+      border: 1.5px solid #2e385c;
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    th {
+      background: #1a213b;
+      color: var(--gold);
+      padding: 12px 14px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-top: 1px solid #2e385c;
+      white-space: nowrap;
+    }
+
+    /* MODALS & TOAST */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 15, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 70;
+    }
+
+    .modal-box {
+      background: var(--panel-bg);
+      border: 3px solid var(--gold);
+      border-radius: 22px;
+      padding: 24px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    #toastContainer {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+    }
+
+    .toast-msg {
+      background: #1a213b;
+      color: #ffffff;
+      border-left: 5px solid var(--gold);
+      padding: 11px 15px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THANH ĐIỀU HƯỚNG TRÊN CÙNG: CHỈ ĐÚNG 4 TAB CHÍNH -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <div class="brand-icon">🐉</div>
+        <div>
+          <div class="brand-title">🐉 FLAPPY ĐẤU TRÍ — TỨ LINH ĐẠI CHIẾN</div>
+          <div class="brand-sub">RỒNG THẦN • BẠCH HẠC • PHƯỢNG HOÀNG • ĐẠI BÀNG</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button id="navStudent" class="tab-btn active" onclick="openTab('student')">🎓 Học Sinh Vào Đấu</button>
+        <button id="navTeacher" class="tab-btn" onclick="openTab('teacher')">👩‍🏫 Giáo Viên &amp; Đề Thi</button>
+        <button id="navTv" class="tab-btn" onclick="openTab('tv')">📺 Màn Hình Chiếu TV / Laptop</button>
+        <button id="navLeaderboard" class="tab-btn" onclick="openTab('leaderboard')">🏆 Bảng Thành Tích</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+
+    <!-- ===================================================================
+         TAB 1: 🎓 HỌC SINH VÀO ĐẤU
+         =================================================================== -->
+    <section id="tabStudent">
+      <div class="panel panel-cyan">
+        <div class="panel-heading">
+          <span>1. Thông Tin Học Sinh &amp; Kết Nối Phòng Thi</span>
+          <span id="roomSyncStatus" style="font-size:0.8rem; color:#34d399;">🟢 Sẵn sàng chiến đấu • Phòng PIN: <strong id="badgeCurrentPin">8A6K</strong></span>
+        </div>
+
+        <div class="student-form-grid">
+          <div class="field">
+            <label for="inputStuName">Họ và tên học sinh *</label>
+            <input id="inputStuName" class="input-box" type="text" value="Minh Anh" placeholder="Nhập họ tên học sinh..." />
+          </div>
+          <div class="field">
+            <label for="inputStuClass">Lớp *</label>
+            <input id="inputStuClass" class="input-box" type="text" value="5A1" placeholder="VD: 5A1" />
+          </div>
+          <div class="field">
+            <label for="inputStuPin">Mã PIN phòng giáo viên (4 ký tự)</label>
+            <div class="pin-input-row">
+              <input id="inputStuPin" class="input-box pin-input" type="text" maxlength="4" value="8A6K" />
+              <button class="btn btn-cyan" onclick="connectStudentPin()">Kết nối</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel-pink">
+        <div class="panel-heading">
+          <span>2. Chọn Chế Độ Đối Kháng</span>
+          <div id="aiDiffWrap" style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:0.8rem; color:#cbd5e1;">Độ khó Boss AI:</span>
+            <select id="selectAiDiff" class="input-box" style="padding:6px 10px; font-size:0.82rem; width:auto;">
+              <option value="easy">Dễ (Tân Thủ)</option>
+              <option value="medium" selected>Trung Bình (Hộ Pháp)</option>
+              <option value="hard">Chiến Tướng (Thần Thú)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mode-row">
+          <div id="modeCardSolo" class="mode-card selected" onclick="selectGameMode('solo')">
+            <div class="mode-title">🤖 Đấu Với Boss AI</div>
+            <div class="mode-desc">1 người đấu với Boss AI trên sân đấu • Cùng bay về phía trước ăn đáp án!</div>
+          </div>
+          <div id="modeCardRemote" class="mode-card" onclick="selectGameMode('remote')">
+            <div class="mode-title">📱 Đối Kháng 2 Điện Thoại (Chiếu Lên TV)</div>
+            <div class="mode-desc">Kết nối điện thoại học sinh tới màn hình TV/Laptop qua PeerJS &amp; trình chiếu trực tiếp!</div>
+          </div>
+          <div id="modeCardPvp" class="mode-card" onclick="selectGameMode('pvp')">
+            <div class="mode-title">👯 Đấu 2 Người Trên 1 Máy</div>
+            <div class="mode-desc">P1: W / Space / chạm nửa trái • P2: Mũi tên Lên / chạm nửa phải!</div>
+          </div>
+        </div>
+
+        <!-- BẢNG TAY CẦM ĐIỀU KHIỂN ĐIỆN THOẠI KHI CHỌN CHẾ ĐỘ ĐỐI KHÁNG 2 ĐIỆN THOẠI -->
+        <div id="phoneGamepadPanel" class="remote-pad hidden">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+            <span style="font-weight:900; color:#facc15; font-size:0.95rem;">📱 TAY CẦM ĐIỀU KHIỂN ĐIỆN THOẠI (ĐỒNG BỘ LÊN TV)</span>
+            <span id="remoteQuestionBadge" style="font-size:0.78rem; color:#38bdf8; font-weight:800;">Phòng PIN: 8A6K • Đang chờ câu hỏi</span>
+          </div>
+          <button class="remote-flap-btn" onpointerdown="sendRemoteFlap()">🪽 VỖ CÁNH BAY LÊN</button>
+          <div id="remoteQuestionTitle" style="font-size:0.86rem; font-weight:800; color:#e2e8f0; margin-bottom:8px;">
+            Câu hỏi hiện tại sẽ đồng bộ trực tiếp từ màn hình TV:
+          </div>
+          <div id="remoteAbcdGrid" class="remote-abcd-grid"></div>
+        </div>
+      </div>
+
+      <div class="panel panel-gold">
+        <div class="panel-heading">
+          <span>3. Chọn 1 Trong 4 Linh Thú Tiên Cảnh</span>
+          <span style="font-size:0.78rem; color:#cbd5e1;">Rồng Thần • Bạch Hạc • Phượng Hoàng • Đại Bàng</span>
+        </div>
+
+        <div class="creatures-grid">
+          <div id="card_dragon" class="creature-card selected" onclick="chooseP1Creature('dragon')">
+            <span class="selected-badge">✓ ĐÃ CHỌN</span>
+            <canvas id="preview_dragon" class="creature-canvas" width="340" height="220"></canvas>
+            <div class="c-myth">THANH LONG • NGỌC LỤC BẢO</div>
+            <div class="c-name">Rồng Thần</div>
+            <div class="c-skill">🐲 Hỏa Lôi Long Châu</div>
+          </div>
+
+          <div id="card_crane" class="creature-card" onclick="chooseP1Creature('crane')">
+            <span class="selected-badge">✓ ĐÃ CHỌN</span>
+            <canvas id="preview_crane" class="creature-canvas" width="340" height="220"></canvas>
+            <div class="c-myth">TIÊN HẠC • ĐỈNH HỒNG</div>
+            <div class="c-name">Bạch Hạc</div>
+            <div class="c-skill">🦢 Tiên Hỏa Thanh Phong</div>
+          </div>
+
+          <div id="card_phoenix" class="creature-card" onclick="chooseP1Creature('phoenix')">
+            <span class="selected-badge">✓ ĐÃ CHỌN</span>
+            <canvas id="preview_phoenix" class="creature-canvas" width="340" height="220"></canvas>
+            <div class="c-myth">CHU TƯỚC • NIẾT BÀN</div>
+            <div class="c-name">Phượng Hoàng</div>
+            <div class="c-skill">🔥 Phượng Vũ Phần Thiên</div>
+          </div>
+
+          <div id="card_eagle" class="creature-card" onclick="chooseP1Creature('eagle')">
+            <span class="selected-badge">✓ ĐÃ CHỌN</span>
+            <canvas id="preview_eagle" class="creature-canvas" width="340" height="220"></canvas>
+            <div class="c-myth">KIM BÀNG • THƯƠNG KHUNG</div>
+            <div class="c-name">Đại Bàng</div>
+            <div class="c-skill">🦅 Kim Sí Lôi Kích</div>
+          </div>
+        </div>
+
+        <div id="p2SelectorBar" class="p2-selector-bar hidden">
+          <span style="font-weight:900; color:var(--cyan); font-size:0.88rem;">👯 Chọn Linh Thú Cho Người Chơi 2 (Phím ↑):</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-dark" id="p2Btn_dragon" onclick="chooseP2Creature('dragon')">🐉 Rồng Thần</button>
+            <button class="btn btn-dark" id="p2Btn_crane" onclick="chooseP2Creature('crane')">🦢 Bạch Hạc</button>
+            <button class="btn btn-cyan" id="p2Btn_phoenix" onclick="chooseP2Creature('phoenix')">🔥 Phượng Hoàng</button>
+            <button class="btn btn-dark" id="p2Btn_eagle" onclick="chooseP2Creature('eagle')">🦅 Đại Bàng</button>
+          </div>
+        </div>
+
+        <div style="text-align:center; margin-top:18px;">
+          <button class="btn btn-gold" style="padding:14px 36px; font-size:1.06rem;" onclick="launchBattleFromLobby()">
+            ⚔️ BẮT ĐẦU THI ĐẤU NGAY
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 2: 👩‍🏫 GIÁO VIÊN & ĐỀ THI
+         =================================================================== -->
+    <section id="tabTeacher" class="hidden">
+      <div class="teacher-grid">
+        <!-- CỘT TRÁI: TẢI FILE WORD & XEM TRƯỚC CÂU HỎI -->
+        <div class="panel panel-cyan">
+          <div class="panel-heading">
+            <span>1. Đề Thi Microsoft Word (.docx) — Nhận Diện Chữ In Đậm</span>
+          </div>
+
+          <input id="wordFileInput" type="file" accept=".docx" class="hidden" onchange="onWordFileSelected(event)" />
+          <div class="upload-zone" onclick="document.getElementById('wordFileInput').click()">
+            <div style="font-size:2.2rem;">📄</div>
+            <div style="font-weight:900; color:#ffffff; font-size:1rem; margin-top:4px;">Bấm để tải lên file đề thi Word (.docx)</div>
+            <div style="font-size:0.8rem; color:var(--text-dim); margin-top:4px;">
+              Giải nén <code>word/document.xml</code> bằng JSZip, tự động nhận diện <strong>chữ in đậm (&lt;w:b/&gt;)</strong> làm đáp án đúng và giữ trọn 4 phương án A, B, C, D.
+            </div>
+          </div>
+
+          <div id="teacherQuizSummary" style="margin-top:14px; font-weight:800; font-size:0.86rem; color:#34d399;">
+            Cân bằng máu: 1000 HP ÷ 8 câu = 125 HP/câu
+          </div>
+
+          <div id="teacherQuestionsBox" class="q-scroll"></div>
+        </div>
+
+        <!-- CỘT PHẢI: MÃ PIN 4 KÝ TỰ, MÃ QR & KẾT NỐI PEERJS -->
+        <div class="panel panel-pink" style="text-align:center;">
+          <div class="panel-heading" style="justify-content:center;">
+            <span>2. Mã PIN Phòng &amp; Mã QR Quét Nhạy 0.1s</span>
+          </div>
+
+          <p style="font-size:0.82rem; color:var(--text-dim);">
+            Mã PIN tự động loại bỏ ký tự dễ nhầm (0/O, 1/I) và chống trùng lặp phòng. Mã QR chứa link ngắn <code>?pin=XXXX</code> giúp ô vuông thật to, quét cực nhạy!
+          </p>
+
+          <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-top:10px;">
+            <div id="teacherPinDisplay" class="pin-hero">8A6K</div>
+            <button class="btn btn-gold" onclick="createNewRoomPin()">🔄 Đổi PIN</button>
+          </div>
+
+          <div>
+            <div class="qr-white-card">
+              <div id="teacherQrBox"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px; font-size:0.78rem; color:var(--cyan); font-weight:700; word-break:break-all;">
+            Link mời: <code id="teacherShortUrlText">?pin=8A6K</code>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px;">
+            <button class="btn btn-cyan" onclick="openQrZoomModal()">🔍 Phóng To QR Chiếu TV</button>
+            <button class="btn btn-emerald" onclick="downloadQrPng()">⬇️ Tải Ảnh QR (.PNG)</button>
+            <button class="btn btn-gold" onclick="copyRoomLink()">📋 Sao Chép Link</button>
+            <button class="btn btn-pink" onclick="openTab('tv')">📺 Mở Màn Hình TV Trực Tiếp</button>
+          </div>
+
+          <div id="p2pStatusText" style="margin-top:14px; font-size:0.82rem; font-weight:800; color:#34d399;">
+            🟢 Trạm PeerJS đã mở! Đang chờ điện thoại học sinh kết nối...
+          </div>
+
+          <div style="margin-top:10px; text-align:left; background:#0b0e1a; border:1.5px solid #2e385c; border-radius:12px; padding:10px 12px; font-size:0.8rem; color:#cbd5e1;">
+            <strong>📱 Học sinh đã kết nối (<span id="connectedNum">0</span>):</strong>
+            <div id="connectedBadges" style="margin-top:4px; color:var(--text-dim);">Chưa có học sinh kết nối từ điện thoại.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 3: 📺 MÀN HÌNH CHIẾU TV / LAPTOP & SÂN ĐẤU 1100x520
+         =================================================================== -->
+    <section id="tabTv" class="hidden">
+      <div class="tv-topbar">
+        <div>
+          <div style="font-size:1.05rem; font-weight:900; color:var(--gold);">
+            📺 ĐẤU TRƯỜNG TIÊN CẢNH TRỰC TIẾP (TV / LAPTOP)
+          </div>
+          <div style="font-size:0.78rem; color:var(--text-dim);">
+            Hai linh thú cùng bay về phía trước ăn đáp án • Ăn đúng phun lửa • Ăn sai bị sấm sét giáng xuống!
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <span style="background:#1a213b; border:2px solid var(--pink); padding:7px 12px; border-radius:10px; font-weight:900; color:var(--gold); font-size:0.85rem;">
+            PIN PHÒNG: <span id="tvHeaderPin">8A6K</span>
+          </span>
+          <button id="btnAudioToggle" class="btn btn-dark" onclick="toggleAudio()">🔊 Âm thanh: Bật</button>
+          <button class="btn btn-cyan" onclick="toggleTvFullscreen()">⛶ Toàn Màn Hình TV</button>
+        </div>
+      </div>
+
+      <div class="arena-frame">
+        <!-- THANH TRẠNG THÁI TRÊN CÙNG -->
+        <div class="duel-hud">
+          <div class="hp-col">
+            <div class="hp-labels">
+              <span id="hudP1Title" style="color:#34d399;">🐉 Minh Anh (Rồng Thần)</span>
+              <span id="hudP1Hp" style="color:var(--gold);">1000 / 1000 HP</span>
+            </div>
+            <div class="hp-track">
+              <div id="hudP1Bar" class="hp-fill-p1" style="width:100%;"></div>
+            </div>
+          </div>
+
+          <div class="live-center">
+            <div class="live-pill">● LIVE</div>
+            <div id="hudQuestionProgress" style="font-weight:900; font-size:0.9rem; color:#ffffff;">Câu 1 / 8</div>
+            <div id="hudTimerText" style="font-size:0.76rem; font-weight:800; color:var(--cyan);">⏱️ 15s</div>
+          </div>
+
+          <div class="hp-col">
+            <div class="hp-labels">
+              <span id="hudP2Title" style="color:#f472b6;">🔥 Phượng Hoàng (Boss AI)</span>
+              <span id="hudP2Hp" style="color:var(--gold);">1000 / 1000 HP</span>
+            </div>
+            <div class="hp-track">
+              <div id="hudP2Bar" class="hp-fill-p2" style="width:100%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KHUNG CÂU HỎI LỚN + THANH ĐẾM NGƯỢC 15 GIÂY -->
+        <div class="q-banner">
+          <div id="arenaQuestionMeta" class="q-banner-meta">CÂU HỎI 1 / 8 • SÁT THƯƠNG CÂN BẰNG: 125 HP</div>
+          <div id="arenaQuestionText" class="q-banner-text">Đơn vị đo của lực trong hệ SI là gì?</div>
+          <div class="timer-track">
+            <div id="timerProgressBar" class="timer-fill"></div>
+          </div>
+        </div>
+
+        <!-- SÂN ĐẤU CANVAS 1100x520 -->
+        <canvas id="arenaCanvas" width="1100" height="520"></canvas>
+
+        <!-- HÀNG NÚT CHỌN NHANH A, B, C, D (TỰ ĐỘNG LÁI LINH THÚ BAY TỚI CỔNG ĐÁP ÁN) -->
+        <div class="quick-ans-bar" id="quickAnswerButtons"></div>
+
+        <div class="arena-footer">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-gold" onpointerdown="flapBird(1)">🪽 Vỗ Cánh P1 (Space / W)</button>
+            <button id="btnP2FlapControl" class="btn btn-pink hidden" onpointerdown="flapBird(2)">🪽 Vỗ Cánh P2 (Mũi tên ↑)</button>
+            <button class="btn btn-emerald" onclick="startOrRestartBattle()">🔄 Chơi Lại</button>
+          </div>
+          <div id="arenaScoreDisplay" style="font-weight:900; color:var(--gold); font-size:0.9rem;">
+            Điểm P1: 0 • Tốc độ TB: 0.00s
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 4: 🏆 BẢNG THÀNH TÍCH
+         =================================================================== -->
+    <section id="tabLeaderboard" class="hidden">
+      <div class="panel panel-gold">
+        <div class="panel-heading">
+          <span>🏆 Bảng Vàng Thành Tích Tứ Linh Đại Chiến</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-emerald" onclick="exportLeaderboardCsv()">📊 Xuất File .CSV</button>
+            <button class="btn btn-pink" onclick="clearLeaderboardHistory()">🗑️ Xóa Lịch Sử</button>
+          </div>
+        </div>
+
+        <div class="table-box">
+          <table>
+            <thead>
+              <tr>
+                <th>Hạng</th>
+                <th>Họ Tên Học Sinh</th>
+                <th>Lớp</th>
+                <th>Linh Thú</th>
+                <th>Mã PIN</th>
+                <th>Số Câu Đúng</th>
+                <th>Tốc Độ TB</th>
+                <th>Điểm Số</th>
+                <th>Kết Quả</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL PHÓNG TO QR CHIẾU TV -->
+  <div id="qrZoomModal" class="modal-overlay hidden" onclick="if(event.target===this) closeQrZoomModal()">
+    <div class="modal-box" style="background:#ffffff; color:#0b0e1a;">
+      <div style="font-weight:900; font-size:1.2rem;">QUÉT MÃ QR ĐỂ VÀO PHÒNG THI</div>
+      <div id="zoomModalPin" style="font-size:3.2rem; font-weight:900; letter-spacing:8px; color:#dc2626; margin:6px 0 12px;">8A6K</div>
+      <div class="qr-white-card" style="padding:32px;">
+        <div id="zoomQrBox"></div>
+      </div>
+      <p style="font-size:0.86rem; color:#334155; font-weight:700; margin:12px 0 16px;">
+        Học sinh dùng Camera điện thoại hoặc Zalo để quét mã QR vào phòng thi
+      </p>
+      <button class="btn btn-pink" onclick="closeQrZoomModal()">✖ Đóng</button>
+    </div>
+  </div>
+
+  <!-- BẢNG TỔNG KẾT TRẬN ĐẤU SAU K.O. -->
+  <div id="matchSummaryModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div id="summaryEmoji" style="font-size:3.4rem;">🏆</div>
+      <h2 id="summaryHeadline" style="font-size:1.45rem; font-weight:900; color:var(--gold); margin:6px 0;">K.O. CHIẾN THẮNG!</h2>
+      <p id="summarySubtitle" style="font-size:0.9rem; color:#cbd5e1; margin-bottom:16px;"></p>
+
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:18px;">
+        <div style="background:#0b0e1a; padding:10px; border-radius:12px; border:1px solid #2e385c;">
+          <div style="font-size:0.72rem; color:var(--text-dim); font-weight:800;">ĐIỂM SỐ</div>
+          <div id="sumScore" style="font-size:1.25rem; font-weight:900; color:var(--gold);">0</div>
+        </div>
+        <div style="background:#0b0e1a; padding:10px; border-radius:12px; border:1px solid #2e385c;">
+          <div style="font-size:0.72rem; color:var(--text-dim); font-weight:800;">SỐ CÂU ĐÚNG</div>
+          <div id="sumAccuracy" style="font-size:1.25rem; font-weight:900; color:#34d399;">0/8</div>
+        </div>
+        <div style="background:#0b0e1a; padding:10px; border-radius:12px; border:1px solid #2e385c;">
+          <div style="font-size:0.72rem; color:var(--text-dim); font-weight:800;">TỐC ĐỘ TB</div>
+          <div id="sumSpeed" style="font-size:1.25rem; font-weight:900; color:var(--cyan);">0.0s</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-emerald" onclick="replayAfterSummary()">🔄 Chơi Lại</button>
+        <button class="btn btn-gold" onclick="goLeaderboardAfterSummary()">🏆 Xem Bảng Thành Tích</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toastContainer"></div>
+
+  <script>
+    /* =========================================================================
+       1. ĐỌC ĐỀ THI WORD (.DOCX) BẰNG JSZIP + NHẬN DIỆN CHỮ IN ĐẬM (<w:b/>)
+       ========================================================================= */
+    async function extractQuestionsFromDocx(file) {
+      if (typeof JSZip === 'undefined') {
+        throw new Error('Thư viện JSZip chưa sẵn sàng.');
+      }
+      const arrayBuffer = await file.arrayBuffer();
+      const zip = await JSZip.loadAsync(arrayBuffer);
+      const docXmlFile = zip.file('word/document.xml');
+      if (!docXmlFile) {
+        throw new Error('Không tìm thấy word/document.xml trong tệp Word.');
+      }
+
+      const xmlString = await docXmlFile.async('string');
+      const xmlDoc = new DOMParser().parseFromString(xmlString, 'application/xml');
+      const paragraphs = Array.from(xmlDoc.getElementsByTagName('w:p'));
+
+      const parsedLines = [];
+      for (const p of paragraphs) {
+        const runs = Array.from(p.getElementsByTagName('w:r'));
+        let fullText = '';
+        let hasBold = false;
+        const boldSegments = [];
+
+        for (const r of runs) {
+          const textNodes = Array.from(r.getElementsByTagName('w:t'));
+          const runText = textNodes.map(t => t.textContent).join('');
+          if (!runText) continue;
+
+          const rPr = r.getElementsByTagName('w:rPr')[0];
+          const bTags = rPr ? Array.from(rPr.getElementsByTagName('w:b')) : [];
+          const isBold = bTags.some(b => {
+            const val = b.getAttribute('w:val');
+            return val !== 'false' && val !== '0';
+          });
+
+          fullText += runText;
+          if (isBold && runText.trim().length > 0) {
+            hasBold = true;
+            boldSegments.push(runText.trim());
+          }
+        }
+
+        if (fullText.trim()) {
+          parsedLines.push({ text: fullText.trim(), hasBold, boldSegments });
+        }
+      }
+
+      const questions = [];
+      let current = null;
+
+      for (const line of parsedLines) {
+        const singleOpt = line.text.match(/^([A-Da-d])[\.\)\:\-]\s*(.+)$/);
+        if (singleOpt && current) {
+          const optIdx = ['A', 'B', 'C', 'D'].indexOf(singleOpt[1].toUpperCase());
+          current.options[optIdx] = singleOpt[2].trim();
+          if (line.hasBold) current.correct = optIdx;
+        } else {
+          const multiOpts = line.text.split(/(?=\b[A-Da-d][\.\)\:])/g).map(s => s.trim()).filter(Boolean);
+          if (multiOpts.length >= 2 && /^[A-Da-d][\.\)\:]/.test(multiOpts[0]) && current) {
+            for (const segment of multiOpts) {
+              const m = segment.match(/^([A-Da-d])[\.\)\:]\s*(.+)$/);
+              if (m) {
+                const optIdx = ['A', 'B', 'C', 'D'].indexOf(m[1].toUpperCase());
+                const optVal = m[2].trim();
+                current.options[optIdx] = optVal;
+                if (line.boldSegments.some(bs => segment.includes(bs) || optVal.includes(bs))) {
+                  current.correct = optIdx;
+                }
+              }
+            }
+          } else {
+            if (current && current.options.filter(Boolean).length >= 2) {
+              while (current.options.length < 4) current.options.push('Phương án khác');
+              questions.push(current);
+            }
+            const cleanQuestion = line.text.replace(/^(Câu\s*\d+[\.\:\-\)]*\s*)/i, '').trim();
+            current = { q: cleanQuestion, options: [], correct: 0 };
+          }
+        }
+      }
+
+      if (current && current.options.filter(Boolean).length >= 2) {
+        while (current.options.length < 4) current.options.push('Phương án khác');
+        questions.push(current);
+      }
+
+      return questions;
+    }
+
+    /* =========================================================================
+       2. DỮ LIỆU ĐỀ MẪU & TRẠNG THÁI ỨNG DỤNG (CHỈ 4 LINH THÚ)
+       ========================================================================= */
+    const DEFAULT_QUIZ = [
+      { q: "Đơn vị đo của lực trong hệ SI là gì?", options: ["Kilôgam (kg)", "Niutơn (N)", "Jun (J)", "Oát (W)"], correct: 1 },
+      { q: "Dụng cụ nào dùng để đo cường độ dòng điện?", options: ["Vôn kế", "Nhiệt kế", "Ampe kế", "Lực kế"], correct: 2 },
+      { q: "Tốc độ ánh sáng trong chân không xấp xỉ bằng bao nhiêu?", options: ["300.000 km/s", "340 m/s", "150.000 km/s", "3.000 km/s"], correct: 0 },
+      { q: "Vật có khối lượng 2 kg trên Trái Đất chịu trọng lực xấp xỉ là:", options: ["2 N", "10 N", "20 N", "200 N"], correct: 2 },
+      { q: "Hiện tượng nào sau đây là sự nóng chảy?", options: ["Nước sôi bốc hơi", "Cục nước đá tan thành nước", "Sương đọng trên lá", "Nước đóng băng"], correct: 1 },
+      { q: "Vật liệu nào dẫn điện tốt nhất trong các chất sau?", options: ["Thủy tinh", "Nhựa PVC", "Gỗ khô", "Đồng"], correct: 3 },
+      { q: "Lực ma sát trượt xuất hiện khi nào?", options: ["Vật đứng yên trên mặt phẳng nghiêng", "Vật trượt trên bề mặt vật khác", "Vật rơi tự do trong chân không", "Vật nổi trên mặt nước"], correct: 1 },
+      { q: "Đơn vị của áp suất là gì?", options: ["Paxcan (Pa)", "Niutơn (N)", "Jun (J)", "Oát (W)"], correct: 0 }
+    ];
+
+    const CREATURE_META = {
+      dragon:  { name: "Rồng Thần",    skill: "Hỏa Lôi Long Châu",   fireColor: "#10b981" },
+      crane:   { name: "Bạch Hạc",     skill: "Tiên Hỏa Thanh Phong", fireColor: "#38bdf8" },
+      phoenix: { name: "Phượng Hoàng", skill: "Phượng Vũ Phần Thiên", fireColor: "#f97316" },
+      eagle:   { name: "Đại Bàng",     skill: "Kim Sí Lôi Kích",      fireColor: "#facc15" }
+    };
+
+    const USED_PINS_KEY = 'flappy_tulinh_used_pins_v4';
+    function getUsedPins() {
+      try {
+        const list = JSON.parse(localStorage.getItem(USED_PINS_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+    function markPinUsed(pin) {
+      const list = getUsedPins();
+      if (!list.includes(pin)) {
+        list.push(pin);
+        if (list.length > 250) list.shift();
+        try { localStorage.setItem(USED_PINS_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+    }
+
+    const STATE = {
+      pin: "8A6K",
+      questions: JSON.parse(JSON.stringify(DEFAULT_QUIZ)),
+      mode: "solo", // 'solo' | 'remote' | 'pvp'
+      p1Creature: "dragon",
+      p2Creature: "phoenix",
+      soundEnabled: true,
+      connectedPhones: [],
+      leaderboard: JSON.parse(localStorage.getItem("flappy_tulinh_leaderboard_v3") || "[]")
+    };
+
+    /* =========================================================================
+       3. ĐỒ HỌA 4 LINH THÚ SẮC NÉT TRÊN HTML5 CANVAS (HƯỚNG MẶT SANG PHẢI)
+       ========================================================================= */
+    function drawMythicalCreature(ctx, type, x, y, scale, phase, isCharred) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      const flap = Math.sin(phase);
+
+      if (type === 'dragon') {
+        drawImperialJadeDragon(ctx, flap, isCharred);
+      } else if (type === 'crane') {
+        drawRedCrownedCrane(ctx, flap, isCharred);
+      } else if (type === 'phoenix') {
+        drawGoldenCrimsonPhoenix(ctx, flap, isCharred);
+      } else if (type === 'eagle') {
+        drawGoldenHeadedEagle(ctx, flap, isCharred);
+      }
+
+      if (isCharred) {
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2.6;
+        ctx.shadowColor = '#f97316';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.moveTo(-26, -8); ctx.lineTo(-8, 6); ctx.lineTo(10, -4); ctx.lineTo(24, 10);
+        ctx.moveTo(-4, 14); ctx.lineTo(15, 22);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawImperialJadeDragon(c, flap, charred) {
+      if (!charred) {
+        const cloudGrad = c.createRadialGradient(-6, 12, 10, -6, 12, 122);
+        cloudGrad.addColorStop(0, 'rgba(254, 249, 195, 0.52)');
+        cloudGrad.addColorStop(0.6, 'rgba(255, 255, 255, 0.25)');
+        cloudGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        c.fillStyle = cloudGrad;
+        c.beginPath();
+        c.ellipse(-8, 15, 118, 48, -0.06, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      const tailY = Math.sin(flap * 0.55) * 26 + 8;
+      for (let f = -1; f <= 1; f++) {
+        c.strokeStyle = charred ? '#27272a' : (f === 0 ? '#facc15' : '#f59e0b');
+        c.lineWidth = 4;
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(-124, tailY);
+        c.quadraticCurveTo(-142, tailY + f * 12, -154, tailY + f * 16 + flap * 5);
+        c.stroke();
+      }
+
+      const segments = 28;
+      for (let i = 0; i < segments; i++) {
+        const t = i / (segments - 1);
+        const sx = -124 + t * 184;
+        const sy = Math.sin(t * Math.PI * 2.1 + flap * 0.55) * 26 + (1 - t) * 8;
+        const radius = 5.5 + Math.pow(t, 0.72) * 15.5;
+
+        if (i % 2 === 0 && i > 2) {
+          c.fillStyle = charred ? '#27272a' : '#facc15';
+          c.beginPath();
+          c.moveTo(sx - 5, sy - radius + 2);
+          c.quadraticCurveTo(sx - 12, sy - radius - 16, sx + 4, sy - radius - 6);
+          c.closePath();
+          c.fill();
+        }
+
+        const scaleGrad = c.createRadialGradient(sx + radius * 0.3, sy - radius * 0.35, 2, sx, sy, radius * 1.15);
+        if (charred) {
+          scaleGrad.addColorStop(0, '#3f3f46');
+          scaleGrad.addColorStop(0.6, '#18181b');
+          scaleGrad.addColorStop(1, '#09090b');
+        } else {
+          scaleGrad.addColorStop(0, '#facc15');
+          scaleGrad.addColorStop(0.26, '#34d399');
+          scaleGrad.addColorStop(0.68, '#059669');
+          scaleGrad.addColorStop(1, '#064e3b');
+        }
+        c.fillStyle = scaleGrad;
+        c.beginPath();
+        c.arc(sx, sy, radius, 0, Math.PI * 2);
+        c.fill();
+
+        c.strokeStyle = charred ? '#27272a' : 'rgba(250, 204, 21, 0.55)';
+        c.lineWidth = 1.25;
+        c.stroke();
+
+        if (i > 3) {
+          c.fillStyle = charred ? '#27272a' : '#fef3c7';
+          c.beginPath();
+          c.ellipse(sx, sy + radius * 0.58, radius * 0.66, radius * 0.34, 0.14, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+
+      const limbs = [
+        { x: -46, y: 18, swing: flap * 5, scale: 0.88 },
+        { x: -24, y: 22, swing: -flap * 5, scale: 0.94 },
+        { x: 24,  y: 15, swing: flap * 6, scale: 0.95 },
+        { x: 44,  y: 12, swing: -flap * 6, scale: 1.02 }
+      ];
+      limbs.forEach(leg => {
+        c.strokeStyle = charred ? '#18181b' : '#047857';
+        c.lineWidth = 8.5 * leg.scale;
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(leg.x, leg.y);
+        c.lineTo(leg.x - 9 + leg.swing, leg.y + 20 * leg.scale);
+        c.lineTo(leg.x + 8 + leg.swing, leg.y + 32 * leg.scale);
+        c.stroke();
+
+        c.strokeStyle = charred ? '#52525b' : '#facc15';
+        c.lineWidth = 2.4;
+        [-6, -1.5, 3, 7.5].forEach(off => {
+          c.beginPath();
+          c.moveTo(leg.x + 8 + leg.swing, leg.y + 32 * leg.scale);
+          c.quadraticCurveTo(leg.x + 14 + off + leg.swing, leg.y + 36 * leg.scale, leg.x + 12 + off + leg.swing, leg.y + 42 * leg.scale);
+          c.stroke();
+        });
+      });
+
+      for (let m = 0; m < 7; m++) {
+        c.strokeStyle = charred ? '#27272a' : (m % 2 === 0 ? '#facc15' : '#f97316');
+        c.lineWidth = 4.2;
+        c.beginPath();
+        c.moveTo(54, -22 + m * 5);
+        c.quadraticCurveTo(26, -42 + m * 7 + flap * 5, 8, -28 + m * 8);
+        c.stroke();
+      }
+
+      c.strokeStyle = charred ? '#3f3f46' : '#facc15';
+      c.lineWidth = 4.5;
+      c.beginPath();
+      c.moveTo(56, -26);
+      c.quadraticCurveTo(40, -58, 22, -70);
+      c.moveTo(46, -44); c.lineTo(58, -58);
+      c.moveTo(38, -54); c.lineTo(48, -69);
+      c.moveTo(31, -62); c.lineTo(17, -60);
+      c.stroke();
+
+      const headGrad = c.createLinearGradient(46, -36, 108, 6);
+      if (charred) {
+        headGrad.addColorStop(0, '#27272a');
+        headGrad.addColorStop(1, '#09090b');
+      } else {
+        headGrad.addColorStop(0, '#10b981');
+        headGrad.addColorStop(0.55, '#059669');
+        headGrad.addColorStop(1, '#064e3b');
+      }
+      c.fillStyle = headGrad;
+
+      c.beginPath();
+      c.moveTo(48, -24);
+      c.quadraticCurveTo(76, -34, 106, -18);
+      c.quadraticCurveTo(112, -10, 98, -6);
+      c.lineTo(66, -6);
+      c.closePath();
+      c.fill();
+
+      c.fillStyle = charred ? '#18181b' : '#991b1b';
+      c.beginPath();
+      c.moveTo(64, -7);
+      c.lineTo(96, -6);
+      c.lineTo(92, 8);
+      c.lineTo(62, 6);
+      c.closePath();
+      c.fill();
+
+      c.fillStyle = headGrad;
+      c.beginPath();
+      c.moveTo(52, -4);
+      c.quadraticCurveTo(78, 16, 100, 7);
+      c.lineTo(92, 4);
+      c.lineTo(64, 2);
+      c.closePath();
+      c.fill();
+
+      c.fillStyle = charred ? '#71717a' : '#ffffff';
+      [76, 86, 95].forEach(fx => {
+        c.beginPath();
+        c.moveTo(fx - 2, -6); c.lineTo(fx, 1.5); c.lineTo(fx + 2, -6);
+        c.fill();
+        c.beginPath();
+        c.moveTo(fx - 2, 5); c.lineTo(fx, -1.5); c.lineTo(fx + 2, 5);
+        c.fill();
+      });
+
+      if (!charred) {
+        c.fillStyle = '#fef08a';
+        c.shadowColor = '#facc15';
+        c.shadowBlur = 10;
+        c.beginPath();
+        c.ellipse(72, -19, 5.5, 3.5, -0.2, 0, Math.PI * 2);
+        c.fill();
+        c.shadowBlur = 0;
+        c.fillStyle = '#0b0e1a';
+        c.beginPath();
+        c.arc(73, -19, 2, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      c.strokeStyle = charred ? '#52525b' : '#facc15';
+      c.lineWidth = 2.4;
+      c.beginPath();
+      c.moveTo(96, -15);
+      c.bezierCurveTo(126, -26 + flap * 8, 134, 12, 106, 26);
+      c.moveTo(92, -11);
+      c.bezierCurveTo(118, -16 + flap * 6, 124, 18, 98, 30);
+      c.stroke();
+    }
+
+    function drawRedCrownedCrane(c, flap, charred) {
+      const wingY = flap * 38;
+
+      c.strokeStyle = charred ? '#27272a' : '#0f172a';
+      c.lineWidth = 3.4;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(-25, 10); c.lineTo(-116, 22);
+      c.moveTo(-22, 14); c.lineTo(-108, 32);
+      c.stroke();
+
+      c.fillStyle = charred ? '#18181b' : '#cbd5e1';
+      c.beginPath();
+      c.moveTo(-10, -4);
+      c.quadraticCurveTo(-45, -62 - wingY * 0.6, 15, -35 - wingY * 0.5);
+      c.closePath();
+      c.fill();
+
+      const bodyGrad = c.createRadialGradient(10, -10, 6, 0, 4, 52);
+      if (charred) {
+        bodyGrad.addColorStop(0, '#3f3f46');
+        bodyGrad.addColorStop(1, '#09090b');
+      } else {
+        bodyGrad.addColorStop(0, '#ffffff');
+        bodyGrad.addColorStop(0.7, '#f1f5f9');
+        bodyGrad.addColorStop(1, '#94a3b8');
+      }
+      c.fillStyle = bodyGrad;
+      c.beginPath();
+      c.ellipse(-4, 4, 44, 21, -0.06, 0, Math.PI * 2);
+      c.fill();
+
+      c.strokeStyle = charred ? '#18181b' : '#ffffff';
+      c.lineWidth = 11;
+      c.beginPath();
+      c.moveTo(30, 0);
+      c.bezierCurveTo(56, -6, 62, -34, 84, -30);
+      c.stroke();
+
+      c.strokeStyle = '#0f172a';
+      c.lineWidth = 5;
+      c.beginPath();
+      c.moveTo(36, -3);
+      c.bezierCurveTo(55, -8, 60, -30, 76, -30);
+      c.stroke();
+
+      c.fillStyle = charred ? '#18181b' : '#ffffff';
+      c.beginPath();
+      c.arc(85, -30, 9.5, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = charred ? '#7f1d1d' : '#ef4444';
+      c.beginPath();
+      c.ellipse(84, -37, 6.5, 3.8, -0.1, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = charred ? '#52525b' : '#eab308';
+      c.beginPath();
+      c.moveTo(93, -33);
+      c.lineTo(126, -28);
+      c.lineTo(93, -25);
+      c.closePath();
+      c.fill();
+
+      if (!charred) {
+        c.fillStyle = '#0f172a';
+        c.beginPath();
+        c.arc(87, -30, 2.2, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      const wingGrad = c.createLinearGradient(-20, -60 + wingY, 20, 10);
+      if (charred) {
+        wingGrad.addColorStop(0, '#27272a');
+        wingGrad.addColorStop(1, '#09090b');
+      } else {
+        wingGrad.addColorStop(0, '#fef9c3');
+        wingGrad.addColorStop(0.25, '#ffffff');
+        wingGrad.addColorStop(1, '#cbd5e1');
+      }
+      c.fillStyle = wingGrad;
+      c.beginPath();
+      c.moveTo(-16, 2);
+      c.bezierCurveTo(-55, -58 + wingY, -15, -76 + wingY, 26, -24 + wingY * 0.45);
+      c.closePath();
+      c.fill();
+
+      for (let f = 0; f < 7; f++) {
+        const fx = -48 + f * 7;
+        const fy = -46 + wingY * 0.92 + f * 3.5;
+        c.fillStyle = '#0f172a';
+        c.beginPath();
+        c.ellipse(fx - 12, fy + 8, 16, 4.5, -0.45, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+
+    function drawGoldenCrimsonPhoenix(c, flap, charred) {
+      const wingY = flap * 36;
+
+      for (let i = -2; i <= 2; i++) {
+        const wave = Math.sin(flap + i * 0.8) * 14;
+        const endX = -142 + Math.abs(i) * 10;
+        const endY = i * 22 + wave;
+
+        const tailGrad = c.createLinearGradient(-25, 4, endX, endY);
+        if (charred) {
+          tailGrad.addColorStop(0, '#27272a');
+          tailGrad.addColorStop(1, '#09090b');
+        } else {
+          tailGrad.addColorStop(0, '#dc2626');
+          tailGrad.addColorStop(0.55, '#f97316');
+          tailGrad.addColorStop(1, '#facc15');
+        }
+        c.strokeStyle = tailGrad;
+        c.lineWidth = 6.5 - Math.abs(i) * 0.7;
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(-25, 4 + i * 3);
+        c.bezierCurveTo(-72, i * 14 - wave, -108, i * 20 + wave, endX, endY);
+        c.stroke();
+
+        c.fillStyle = charred ? '#3f3f46' : '#fef08a';
+        c.beginPath();
+        c.ellipse(endX, endY, 8.5, 5.5, 0.2, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = charred ? '#18181b' : '#ea580c';
+        c.beginPath();
+        c.arc(endX, endY, 3.2, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      const bodyGrad = c.createRadialGradient(12, -8, 5, 0, 4, 48);
+      if (charred) {
+        bodyGrad.addColorStop(0, '#3f3f46');
+        bodyGrad.addColorStop(1, '#09090b');
+      } else {
+        bodyGrad.addColorStop(0, '#facc15');
+        bodyGrad.addColorStop(0.45, '#f97316');
+        bodyGrad.addColorStop(1, '#b91c1c');
+      }
+      c.fillStyle = bodyGrad;
+      c.beginPath();
+      c.ellipse(0, 4, 38, 22, -0.15, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = charred ? '#18181b' : '#ea580c';
+      c.beginPath();
+      c.moveTo(22, -4);
+      c.quadraticCurveTo(38, -28, 56, -24);
+      c.quadraticCurveTo(58, -10, 34, 4);
+      c.closePath();
+      c.fill();
+
+      c.fillStyle = charred ? '#27272a' : '#f59e0b';
+      c.beginPath();
+      c.arc(54, -22, 12, 0, Math.PI * 2);
+      c.fill();
+
+      for (let k = 0; k < 3; k++) {
+        c.strokeStyle = charred ? '#3f3f46' : '#facc15';
+        c.lineWidth = 3.5;
+        c.beginPath();
+        c.moveTo(50, -32);
+        c.quadraticCurveTo(34 - k * 8, -54 + k * 4, 20 - k * 9, -46 + k * 5);
+        c.stroke();
+      }
+
+      c.fillStyle = charred ? '#52525b' : '#fef08a';
+      c.beginPath();
+      c.moveTo(64, -25); c.lineTo(82, -20); c.lineTo(64, -16);
+      c.closePath();
+      c.fill();
+
+      if (!charred) {
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.arc(57, -23, 3.2, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#0b0e1a';
+        c.beginPath(); c.arc(58, -23, 1.6, 0, Math.PI * 2); c.fill();
+      }
+
+      const wingGrad = c.createLinearGradient(-25, -65 + wingY, 20, 12);
+      if (charred) {
+        wingGrad.addColorStop(0, '#27272a');
+        wingGrad.addColorStop(1, '#09090b');
+      } else {
+        wingGrad.addColorStop(0, '#fef08a');
+        wingGrad.addColorStop(0.4, '#f97316');
+        wingGrad.addColorStop(1, '#991b1b');
+      }
+      c.fillStyle = wingGrad;
+      c.beginPath();
+      c.moveTo(-12, 0);
+      c.bezierCurveTo(-52, -62 + wingY, -6, -74 + wingY, 30, -18 + wingY * 0.45);
+      c.closePath();
+      c.fill();
+
+      c.fillStyle = charred ? '#3f3f46' : '#facc15';
+      c.beginPath();
+      c.moveTo(-6, 2);
+      c.bezierCurveTo(-30, -38 + wingY * 0.75, 2, -44 + wingY * 0.75, 22, -10 + wingY * 0.35);
+      c.closePath();
+      c.fill();
+    }
+
+    function drawGoldenHeadedEagle(c, flap, charred) {
+      const wingY = flap * 36;
+
+      c.fillStyle = charred ? '#18181b' : '#4a2c18';
+      c.beginPath();
+      c.moveTo(-26, 2);
+      c.lineTo(-68, -16);
+      c.lineTo(-74, 4);
+      c.lineTo(-66, 22);
+      c.closePath();
+      c.fill();
+
+      c.strokeStyle = charred ? '#52525b' : '#facc15';
+      c.lineWidth = 3.2;
+      c.beginPath();
+      c.moveTo(8, 18); c.lineTo(18, 28); c.lineTo(26, 25);
+      c.moveTo(18, 28); c.lineTo(22, 34);
+      c.moveTo(15, 26); c.lineTo(14, 33);
+      c.stroke();
+
+      const bodyGrad = c.createRadialGradient(8, -6, 6, 0, 4, 52);
+      if (charred) {
+        bodyGrad.addColorStop(0, '#3f3f46');
+        bodyGrad.addColorStop(1, '#09090b');
+      } else {
+        bodyGrad.addColorStop(0, '#855834');
+        bodyGrad.addColorStop(0.55, '#5c3a21');
+        bodyGrad.addColorStop(1, '#29170b');
+      }
+      c.fillStyle = bodyGrad;
+      c.beginPath();
+      c.ellipse(0, 4, 42, 23, -0.05, 0, Math.PI * 2);
+      c.fill();
+
+      const headGrad = c.createRadialGradient(44, -14, 4, 40, -10, 26);
+      if (charred) {
+        headGrad.addColorStop(0, '#3f3f46');
+        headGrad.addColorStop(1, '#18181b');
+      } else {
+        headGrad.addColorStop(0, '#fef08a');
+        headGrad.addColorStop(0.55, '#eab308');
+        headGrad.addColorStop(1, '#a16207');
+      }
+      c.fillStyle = headGrad;
+      c.beginPath();
+      c.ellipse(38, -10, 20, 16, -0.15, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = charred ? '#52525b' : '#facc15';
+      c.beginPath();
+      c.moveTo(54, -15);
+      c.quadraticCurveTo(75, -14, 72, -1);
+      c.lineTo(66, -5);
+      c.lineTo(54, -6);
+      c.closePath();
+      c.fill();
+
+      c.fillStyle = charred ? '#3f3f46' : '#475569';
+      c.beginPath();
+      c.moveTo(66, -12);
+      c.quadraticCurveTo(75, -10, 72, -1);
+      c.lineTo(66, -5);
+      c.closePath();
+      c.fill();
+
+      if (!charred) {
+        c.fillStyle = '#fef08a';
+        c.beginPath();
+        c.arc(46, -12, 3.6, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = '#0b0e1a';
+        c.beginPath();
+        c.arc(47, -12, 1.8, 0, Math.PI * 2);
+        c.fill();
+
+        c.strokeStyle = '#78350f';
+        c.lineWidth = 2.6;
+        c.beginPath();
+        c.moveTo(39, -16.5); c.lineTo(53, -14);
+        c.stroke();
+      }
+
+      const elbowX = -10;
+      const elbowY = -36 + wingY * 0.72;
+      const tipX = -44;
+      const tipY = -58 + wingY;
+
+      const secGrad = c.createLinearGradient(tipX, tipY, 24, 6);
+      if (charred) {
+        secGrad.addColorStop(0, '#27272a');
+        secGrad.addColorStop(1, '#09090b');
+      } else {
+        secGrad.addColorStop(0, '#facc15');
+        secGrad.addColorStop(0.22, '#5c3a21');
+        secGrad.addColorStop(1, '#261409');
+      }
+      c.fillStyle = secGrad;
+      c.beginPath();
+      c.moveTo(-16, 2);
+      c.lineTo(elbowX, elbowY);
+      c.lineTo(tipX, tipY);
+      c.lineTo(26, -18 + wingY * 0.42);
+      c.closePath();
+      c.fill();
+
+      c.fillStyle = charred ? '#3f3f46' : '#b45309';
+      c.beginPath();
+      c.moveTo(-10, 0);
+      c.lineTo(elbowX + 3, elbowY + 12);
+      c.lineTo(20, -12 + wingY * 0.35);
+      c.closePath();
+      c.fill();
+
+      for (let s = 0; s < 8; s++) {
+        const angle = -2.42 + s * 0.13;
+        const len = 36 - s * 1.6;
+        const bx = tipX + s * 4.2;
+        const by = tipY + s * 2.4;
+        const ex = bx + Math.cos(angle) * len;
+        const ey = by + Math.sin(angle) * len;
+
+        c.strokeStyle = charred ? '#18181b' : '#3b2314';
+        c.lineWidth = 5.2;
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(bx, by);
+        c.lineTo(ex, ey);
+        c.stroke();
+
+        c.strokeStyle = charred ? '#52525b' : '#fde047';
+        c.lineWidth = 1.1;
+        c.beginPath();
+        c.moveTo(bx, by);
+        c.lineTo(ex, ey);
+        c.stroke();
+      }
+    }
+
+    let previewTick = 0;
+    function animateCharacterCards() {
+      previewTick += 0.08;
+      ['dragon', 'crane', 'phoenix', 'eagle'].forEach(type => {
+        const cvs = document.getElementById('preview_' + type);
+        if (cvs) {
+          const ctx = cvs.getContext('2d');
+          ctx.clearRect(0, 0, cvs.width, cvs.height);
+          drawMythicalCreature(ctx, type, cvs.width * 0.5, cvs.height * 0.54, 1.0, previewTick, false);
+        }
+      });
+      requestAnimationFrame(animateCharacterCards);
+    }
+
+    /* =========================================================================
+       4. TỔNG HỢP ÂM THANH WEB AUDIO API
+       ========================================================================= */
+    let audioCtx = null;
+    function triggerSfx(kind) {
+      if (!STATE.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (kind === 'flap') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280, t);
+          osc.frequency.exponentialRampToValueAtTime(530, t + 0.11);
+          gain.gain.setValueAtTime(0.15, t);
+          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.12);
+          osc.start(t); osc.stop(t + 0.12);
+        } else if (kind === 'fire') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(510, t);
+          osc.frequency.exponentialRampToValueAtTime(950, t + 0.28);
+          gain.gain.setValueAtTime(0.24, t);
+          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.3);
+          osc.start(t); osc.stop(t + 0.3);
+        } else if (kind === 'thunder') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(160, t);
+          osc.frequency.exponentialRampToValueAtTime(42, t + 0.36);
+          gain.gain.setValueAtTime(0.26, t);
+          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.38);
+          osc.start(t); osc.stop(t + 0.38);
+        } else if (kind === 'ko') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(135, t);
+          osc.frequency.exponentialRampToValueAtTime(26, t + 0.92);
+          gain.gain.setValueAtTime(0.42, t);
+          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.96);
+          osc.start(t); osc.stop(t + 0.96);
+        } else if (kind === 'victory') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, t + i * 0.11);
+            g.gain.setValueAtTime(0.18, t + i * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.01, t + i * 0.11 + 0.25);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(t + i * 0.11); o.stop(t + i * 0.11 + 0.25);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function toggleAudio() {
+      STATE.soundEnabled = !STATE.soundEnabled;
+      document.getElementById('btnAudioToggle').textContent = STATE.soundEnabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+    }
+
+    /* =========================================================================
+       5. SÂN ĐẤU 1100x520 SƠN THỦY TIÊN CẢNH & LỐI CHƠI 2 LINH THÚ BAY CÙNG CHIỀU
+       ========================================================================= */
+    const ARENA = {
+      running: false,
+      tick: 0,
+      qIndex: 0,
+      damagePerQ: 125,
+      timerSec: 15,
+      timerInterval: null,
+      questionStartMs: 0,
+      p1TotalMs: 0,
+      turnResolved: false,
+      shake: 0,
+      koScene: null,
+      gates: [],
+      projectiles: [],
+      lightnings: [],
+      particles: [],
+      popTexts: [],
+      p1: { name: 'Minh Anh', className: '5A1', creature: 'dragon', x: 145, y: 175, vy: 0, targetGateIdx: null, hp: 1000, score: 0, correct: 0, charred: false },
+      p2: { name: 'Phượng Hoàng (Boss AI)', creature: 'phoenix', x: 225, y: 270, vy: 0, targetGateIdx: null, hp: 1000, score: 0, correct: 0, charred: false }
+    };
+
+    const arenaCanvas = document.getElementById('arenaCanvas');
+    const actx = arenaCanvas.getContext('2d');
+
+    function drawScenicArenaBackground(ctx, w, h, tick) {
+      const sky = ctx.createRadialGradient(w * 0.85, h * 0.14, 20, w * 0.65, h * 0.35, w * 0.96);
+      sky.addColorStop(0, '#fef9c3');
+      sky.addColorStop(0.28, '#fde68a');
+      sky.addColorStop(0.62, '#7dd3fc');
+      sky.addColorStop(1, '#1e3a5f');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.16)';
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.moveTo(w * 0.85, h * 0.12);
+        ctx.lineTo(w * (0.08 + i * 0.17), h);
+        ctx.lineTo(w * (0.16 + i * 0.17), h);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(30, 64, 82, 0.52)';
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let px = 0; px <= w + 150; px += 150) {
+        const shift = (tick * 0.35) % 150;
+        const py = h * 0.44 + Math.sin((px + shift) * 0.013) * 54;
+        ctx.lineTo(px - shift, py);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(19, 78, 74, 0.76)';
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let px = 0; px <= w + 120; px += 120) {
+        const shift = (tick * 0.65) % 120;
+        const py = h * 0.58 + Math.cos((px + shift) * 0.018) * 40;
+        ctx.lineTo(px - shift, py);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#0f292e';
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.lineTo(0, h * 0.55);
+      ctx.quadraticCurveTo(95, h * 0.52, 148, h);
+      ctx.closePath();
+      ctx.fill();
+
+      const pagX = 56, pagY = h * 0.55;
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(pagX - 16, pagY - 78, 32, 78);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(pagX - 12, pagY - 74, 24, 70);
+      for (let tier = 0; tier < 5; tier++) {
+        const ty = pagY - 15 - tier * 14.5;
+        const tw = 26 - tier * 2.5;
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(pagX - tw, ty);
+        ctx.quadraticCurveTo(pagX, ty - 8, pagX + tw, ty);
+        ctx.lineTo(pagX + tw - 4, ty + 3);
+        ctx.lineTo(pagX - tw + 4, ty + 3);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#0f292e';
+      ctx.beginPath();
+      ctx.moveTo(w, h);
+      ctx.lineTo(w, h * 0.65);
+      ctx.quadraticCurveTo(w - 90, h * 0.63, w - 140, h);
+      ctx.closePath();
+      ctx.fill();
+
+      const pavX = w - 60, pavY = h * 0.65;
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(pavX - 14, pavY - 22, 28, 22);
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(pavX - 22, pavY - 22);
+      ctx.quadraticCurveTo(pavX, pavY - 34, pavX + 22, pavY - 22);
+      ctx.closePath();
+      ctx.fill();
+
+      const mist = ctx.createLinearGradient(0, h * 0.75, 0, h);
+      mist.addColorStop(0, 'rgba(240, 253, 250, 0.04)');
+      mist.addColorStop(0.55, 'rgba(240, 253, 250, 0.64)');
+      mist.addColorStop(1, 'rgba(204, 251, 241, 0.95)');
+      ctx.fillStyle = mist;
+      ctx.fillRect(0, h * 0.75, w, h * 0.25);
+    }
+
+    function spawnAnswerGatesForCurrentQuestion() {
+      const qObj = STATE.questions[ARENA.qIndex];
+      const total = STATE.questions.length;
+
+      document.getElementById('hudQuestionProgress').textContent = `Câu ${ARENA.qIndex + 1} / ${total}`;
+      document.getElementById('arenaQuestionMeta').textContent = `CÂU HỎI ${ARENA.qIndex + 1} / ${total} • SÁT THƯƠNG CÂN BẰNG: ${ARENA.damagePerQ} HP`;
+      document.getElementById('arenaQuestionText').textContent = qObj.q;
+
+      const quickBar = document.getElementById('quickAnswerButtons');
+      quickBar.innerHTML = qObj.options.map((opt, idx) => `
+        <button class="btn btn-dark" style="justify-content:flex-start; text-align:left; border-color:#38bdf8;" onclick="steerBirdToAnswer(1, ${idx})">
+          <strong style="color:#facc15;">${['A', 'B', 'C', 'D'][idx]}.</strong> ${escapeHtml(opt)}
+        </button>
+      `).join('');
+
+      updateRemotePhoneControllerUI(qObj, ARENA.qIndex);
+      broadcastRoomPacket({ type: 'QUESTION_SYNC', pin: STATE.pin, qIndex: ARENA.qIndex, question: qObj });
+
+      ARENA.turnResolved = false;
+      ARENA.p1.targetGateIdx = null;
+      ARENA.p2.targetGateIdx = null;
+      ARENA.questionStartMs = performance.now();
+      ARENA.timerSec = 15;
+      document.getElementById('hudTimerText').textContent = `⏱️ ${ARENA.timerSec}s`;
+      document.getElementById('timerProgressBar').style.width = '100%';
+
+      clearInterval(ARENA.timerInterval);
+      ARENA.timerInterval = setInterval(() => {
+        if (!ARENA.running || ARENA.koScene) return;
+        ARENA.timerSec--;
+        document.getElementById('hudTimerText').textContent = `⏱️ ${Math.max(0, ARENA.timerSec)}s`;
+        document.getElementById('timerProgressBar').style.width = `${Math.max(0, (ARENA.timerSec / 15) * 100)}%`;
+
+        if (ARENA.timerSec <= 0 && !ARENA.turnResolved) {
+          ARENA.turnResolved = true;
+          ARENA.p1TotalMs += 15000;
+          strikeWithLightning(ARENA.p1);
+          strikeWithLightning(ARENA.p2);
+          queueNextQuestion();
+        }
+      }, 1000);
+
+      const w = 1100;
+      const h = 520;
+      const topPad = 24;
+      const botPad = 42;
+      const laneH = (h - topPad - botPad) / 4;
+      const gateW = 240;
+      const startX = w + 60;
+
+      ARENA.gates = [];
+      for (let i = 0; i < 4; i++) {
+        ARENA.gates.push({
+          idx: i,
+          letter: ['A', 'B', 'C', 'D'][i],
+          text: qObj.options[i] || `Đáp án ${i + 1}`,
+          isCorrect: i === qObj.correct,
+          x: startX,
+          y: topPad + i * laneH + 8,
+          w: gateW,
+          h: laneH - 16,
+          p1Touched: false,
+          p2Touched: false,
+          state: 'idle'
+        });
+      }
+    }
+
+    function flapBird(playerIdx) {
+      if (!ARENA.running || ARENA.koScene) return;
+      triggerSfx('flap');
+      if (playerIdx === 1 && !ARENA.p1.charred) {
+        ARENA.p1.targetGateIdx = null;
+        ARENA.p1.vy = -6.4;
+        emitParticles(ARENA.p1.x - 16, ARENA.p1.y + 8, '#facc15', 6);
+      } else if (playerIdx === 2 && !ARENA.p2.charred) {
+        ARENA.p2.targetGateIdx = null;
+        ARENA.p2.vy = -6.4;
+        emitParticles(ARENA.p2.x - 16, ARENA.p2.y + 8, '#38bdf8', 6);
+      }
+    }
+
+    function steerBirdToAnswer(playerIdx, gateIdx) {
+      if (!ARENA.running || ARENA.turnResolved || ARENA.koScene) return;
+      triggerSfx('flap');
+      if (playerIdx === 1) ARENA.p1.targetGateIdx = gateIdx;
+      else ARENA.p2.targetGateIdx = gateIdx;
+    }
+
+    arenaCanvas.addEventListener('pointerdown', (e) => {
+      if (!ARENA.running || ARENA.koScene) return;
+      const rect = arenaCanvas.getBoundingClientRect();
+      const tapX = e.clientX - rect.left;
+      if (STATE.mode === 'pvp' && tapX > rect.width / 2) {
+        flapBird(2);
+      } else {
+        flapBird(1);
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!ARENA.running || ARENA.koScene) return;
+      if (e.code === 'Space' || e.code === 'KeyW') {
+        e.preventDefault();
+        flapBird(1);
+      } else if (e.code === 'ArrowUp') {
+        e.preventDefault();
+        if (STATE.mode === 'pvp') flapBird(2);
+        else flapBird(1);
+      }
+    });
+
+    function emitParticles(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        ARENA.particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 7.5,
+          vy: (Math.random() - 0.5) * 7.5,
+          life: 24 + Math.random() * 16,
+          color,
+          size: 3 + Math.random() * 4.5
+        });
+      }
+    }
+
+    function spawnPopText(x, y, text, color) {
+      ARENA.popTexts.push({ x, y, text, color, life: 56 });
+    }
+
+    function launchFireball(attacker, defender) {
+      triggerSfx('fire');
+      const color = CREATURE_META[attacker.creature].fireColor;
+      ARENA.projectiles.push({
+        x: attacker.x + 38,
+        y: attacker.y,
+        tx: defender.x,
+        ty: defender.y,
+        radius: 17,
+        color,
+        onHit: () => {
+          defender.hp = Math.max(0, defender.hp - ARENA.damagePerQ);
+          ARENA.shake = 15;
+          emitParticles(defender.x, defender.y, '#f97316', 28);
+          spawnPopText(defender.x, defender.y - 34, `-${ARENA.damagePerQ} HP 🔥`, '#facc15');
+          refreshDuelHud();
+        }
+      });
+    }
+
+    function strikeWithLightning(victim) {
+      triggerSfx('thunder');
+      ARENA.lightnings.push({ x: victim.x, y: victim.y, life: 24 });
+      victim.hp = Math.max(0, victim.hp - ARENA.damagePerQ);
+      ARENA.shake = 16;
+      emitParticles(victim.x, victim.y, '#38bdf8', 24);
+      spawnPopText(victim.x, victim.y - 36, `SẤM SÉT! -${ARENA.damagePerQ} HP ⚡`, '#7dd3fc');
+      refreshDuelHud();
+    }
+
+    function handleGateHit(playerIdx, gate) {
+      if (ARENA.turnResolved || ARENA.koScene) return;
+      const attacker = playerIdx === 1 ? ARENA.p1 : ARENA.p2;
+      const defender = playerIdx === 1 ? ARENA.p2 : ARENA.p1;
+      const elapsed = performance.now() - ARENA.questionStartMs;
+
+      if (gate.isCorrect) {
+        ARENA.turnResolved = true;
+        gate.state = 'correct';
+        attacker.score += Math.max(60, Math.round(160 - elapsed / 95));
+        attacker.correct++;
+        if (playerIdx === 1) ARENA.p1TotalMs += elapsed;
+
+        spawnPopText(attacker.x, attacker.y - 34, 'CHÍNH XÁC! PHUN LỬA!', '#34d399');
+        launchFireball(attacker, defender);
+        queueNextQuestion();
+      } else {
+        gate.state = 'wrong';
+        strikeWithLightning(attacker);
+        if (playerIdx === 1) ARENA.p1TotalMs += elapsed;
+
+        if (STATE.mode === 'solo') {
+          ARENA.turnResolved = true;
+          queueNextQuestion();
+        } else {
+          if (playerIdx === 1) gate.p1Touched = true;
+          if (playerIdx === 2) gate.p2Touched = true;
+          const p1Wrong = ARENA.gates.some(g => g.p1Touched && !g.isCorrect);
+          const p2Wrong = ARENA.gates.some(g => g.p2Touched && !g.isCorrect);
+          if (p1Wrong && p2Wrong) {
+            ARENA.turnResolved = true;
+            queueNextQuestion();
+          }
+        }
+      }
+      refreshDuelHud();
+    }
+
+    function queueNextQuestion() {
+      clearInterval(ARENA.timerInterval);
+      setTimeout(() => {
+        if (!ARENA.running) return;
+        ARENA.qIndex++;
+        if (ARENA.qIndex >= STATE.questions.length || ARENA.p1.hp <= 0 || ARENA.p2.hp <= 0) {
+          startKoFinisherSequence();
+        } else {
+          spawnAnswerGatesForCurrentQuestion();
+        }
+      }, 1050);
+    }
+
+    /* =========================================================================
+       6. TUYỆT CHIÊU KẾT LIỄU K.O.
+       ========================================================================= */
+    function startKoFinisherSequence() {
+      clearInterval(ARENA.timerInterval);
+      const total = STATE.questions.length;
+      const p1AvgMs = ARENA.p1TotalMs / Math.max(1, total);
+      const p1Won = ARENA.p1.hp > ARENA.p2.hp || (ARENA.p1.hp === ARENA.p2.hp && (ARENA.p1.correct > ARENA.p2.correct || p1AvgMs <= 6500));
+
+      const winner = p1Won ? ARENA.p1 : ARENA.p2;
+      const loser = p1Won ? ARENA.p2 : ARENA.p1;
+
+      ARENA.gates = [];
+      ARENA.koScene = {
+        phase: 'launching',
+        frame: 0,
+        p1Won,
+        winner,
+        loser,
+        koScale: 3.6,
+        shockR: 12
+      };
+
+      triggerSfx('fire');
+      spawnPopText(winner.x + 25, winner.y - 44, 'TUYỆT CHIÊU: HỎA LÔI CẦU!', '#facc15');
+
+      ARENA.projectiles.push({
+        x: winner.x + 42,
+        y: winner.y,
+        tx: loser.x,
+        ty: loser.y,
+        radius: 38,
+        color: '#f97316',
+        onHit: () => {
+          triggerSfx('ko');
+          loser.hp = 0;
+          loser.charred = true;
+          loser.vy = -5.8;
+          refreshDuelHud();
+          ARENA.shake = 30;
+          ARENA.koScene.phase = 'ko_slam';
+          ARENA.koScene.shockR = 16;
+
+          for (let dx = -30; dx <= 30; dx += 15) {
+            ARENA.lightnings.push({ x: loser.x + dx, y: loser.y, life: 48 });
+          }
+          emitParticles(loser.x, loser.y, '#ef4444', 50);
+          emitParticles(loser.x, loser.y, '#facc15', 40);
+          emitParticles(loser.x, loser.y, '#09090b', 45);
+        }
+      });
+    }
+
+    function refreshDuelHud() {
+      document.getElementById('hudP1Hp').textContent = `${ARENA.p1.hp} / 1000 HP`;
+      document.getElementById('hudP2Hp').textContent = `${ARENA.p2.hp} / 1000 HP`;
+      document.getElementById('hudP1Bar').style.width = `${(ARENA.p1.hp / 1000) * 100}%`;
+      document.getElementById('hudP2Bar').style.width = `${(ARENA.p2.hp / 1000) * 100}%`;
+      const avgSec = (ARENA.p1TotalMs / Math.max(1, ARENA.qIndex + 1) / 1000).toFixed(2);
+      document.getElementById('arenaScoreDisplay').textContent = `Điểm P1: ${ARENA.p1.score} • Tốc độ TB: ${avgSec}s`;
+    }
+
+    function gameLoop() {
+      if (!ARENA.running) return;
+      ARENA.tick += ARENA.koScene ? 0.55 : 1;
+
+      const w = 1100;
+      const h = 520;
+      const floorMargin = 38;
+      const grav = ARENA.koScene ? 0.16 : 0.26;
+
+      ARENA.p1.x = 145;
+      ARENA.p2.x = 230;
+
+      if (!ARENA.p1.charred) {
+        if (ARENA.p1.targetGateIdx !== null && ARENA.gates[ARENA.p1.targetGateIdx]) {
+          const tg = ARENA.gates[ARENA.p1.targetGateIdx];
+          const targetY = (tg.floatY || tg.y) + tg.h / 2;
+          ARENA.p1.y += (targetY - ARENA.p1.y) * 0.16;
+          ARENA.p1.vy = (targetY - ARENA.p1.y) * 0.12;
+        } else {
+          ARENA.p1.vy = Math.min(7.2, ARENA.p1.vy + grav);
+          ARENA.p1.y += ARENA.p1.vy;
+          if (ARENA.p1.y < 36) { ARENA.p1.y = 36; ARENA.p1.vy = 0; }
+          if (ARENA.p1.y > h - floorMargin - 26) { ARENA.p1.y = h - floorMargin - 26; ARENA.p1.vy = -4.6; }
+        }
+      } else {
+        ARENA.p1.vy += 0.36;
+        ARENA.p1.y += ARENA.p1.vy;
+        emitParticles(ARENA.p1.x, ARENA.p1.y, '#18181b', 2);
+      }
+
+      if (!ARENA.p2.charred) {
+        if (ARENA.p2.targetGateIdx !== null && ARENA.gates[ARENA.p2.targetGateIdx]) {
+          const tg = ARENA.gates[ARENA.p2.targetGateIdx];
+          const targetY = (tg.floatY || tg.y) + tg.h / 2;
+          ARENA.p2.y += (targetY - ARENA.p2.y) * 0.16;
+          ARENA.p2.vy = (targetY - ARENA.p2.y) * 0.12;
+        } else if (STATE.mode === 'solo' && !ARENA.koScene) {
+          const correctGate = ARENA.gates.find(g => g.isCorrect);
+          const diff = document.getElementById('selectAiDiff').value;
+          const aiSpeed = diff === 'hard' ? 0.105 : diff === 'medium' ? 0.062 : 0.032;
+          const targetY = correctGate ? ((correctGate.floatY || correctGate.y) + correctGate.h / 2) : (h * 0.52);
+          ARENA.p2.y += (targetY - ARENA.p2.y) * aiSpeed + Math.sin(ARENA.tick * 0.09) * 1.5;
+        } else {
+          ARENA.p2.vy = Math.min(7.2, ARENA.p2.vy + grav);
+          ARENA.p2.y += ARENA.p2.vy;
+          if (ARENA.p2.y < 36) { ARENA.p2.y = 36; ARENA.p2.vy = 0; }
+          if (ARENA.p2.y > h - floorMargin - 26) { ARENA.p2.y = h - floorMargin - 26; ARENA.p2.vy = -4.6; }
+        }
+      } else {
+        ARENA.p2.vy += 0.36;
+        ARENA.p2.y += ARENA.p2.vy;
+        emitParticles(ARENA.p2.x, ARENA.p2.y, '#18181b', 2);
+      }
+
+      if (!ARENA.koScene) {
+        const scrollSpd = 3.2;
+        for (const g of ARENA.gates) {
+          g.x -= scrollSpd;
+          g.floatY = g.y + Math.sin(ARENA.tick * 0.08 + g.idx) * 5;
+
+          if (!ARENA.turnResolved && !g.p1Touched) {
+            if (ARENA.p1.x + 28 > g.x && ARENA.p1.x - 28 < g.x + g.w &&
+                ARENA.p1.y + 20 > g.floatY && ARENA.p1.y - 20 < g.floatY + g.h) {
+              g.p1Touched = true;
+              handleGateHit(1, g);
+            }
+          }
+          if (!ARENA.turnResolved && !g.p2Touched) {
+            if (ARENA.p2.x + 28 > g.x && ARENA.p2.x - 28 < g.x + g.w &&
+                ARENA.p2.y + 20 > g.floatY && ARENA.p2.y - 20 < g.floatY + g.h) {
+              g.p2Touched = true;
+              handleGateHit(2, g);
+            }
+          }
+        }
+
+        if (!ARENA.turnResolved && ARENA.gates.length > 0 && ARENA.gates[0].x + ARENA.gates[0].w < 24) {
+          ARENA.turnResolved = true;
+          ARENA.p1TotalMs += (performance.now() - ARENA.questionStartMs);
+          strikeWithLightning(ARENA.p1);
+          strikeWithLightning(ARENA.p2);
+          queueNextQuestion();
+        }
+      }
+
+      actx.save();
+      if (ARENA.shake > 0) {
+        actx.translate((Math.random() - 0.5) * ARENA.shake, (Math.random() - 0.5) * ARENA.shake);
+        ARENA.shake *= 0.88;
+        if (ARENA.shake < 0.5) ARENA.shake = 0;
+      }
+
+      drawScenicArenaBackground(actx, w, h, ARENA.tick);
+
+      if (ARENA.koScene) {
+        actx.fillStyle = 'rgba(5, 7, 15, 0.45)';
+        actx.fillRect(0, 0, w, h);
+      }
+
+      for (const g of ARENA.gates) {
+        const fy = g.floatY;
+        actx.fillStyle = g.state === 'correct' ? '#10b981' : g.state === 'wrong' ? '#ef4444' : 'rgba(255, 255, 255, 0.96)';
+        actx.strokeStyle = g.state === 'correct' ? '#064e3b' : g.state === 'wrong' ? '#7f1d1d' : '#0f172a';
+        actx.lineWidth = 3;
+        drawRoundedBox(actx, g.x, fy, g.w, g.h, 14, true, true);
+
+        actx.fillStyle = g.state === 'correct' ? '#059669' : g.state === 'wrong' ? '#b91c1c' : '#0284c7';
+        drawRoundedBox(actx, g.x - 4, fy - 4, g.w + 8, 9, 5, true, true);
+        drawRoundedBox(actx, g.x - 4, fy + g.h - 5, g.w + 8, 9, 5, true, true);
+
+        actx.fillStyle = g.state === 'idle' ? '#0f172a' : '#ffffff';
+        actx.font = 'bold 15px "Be Vietnam Pro", sans-serif';
+        actx.textAlign = 'center';
+        actx.textBaseline = 'middle';
+        const txt = `${g.letter}. ${g.text}`;
+        actx.fillText(txt.length > 26 ? txt.slice(0, 24) + '…' : txt, g.x + g.w / 2, fy + g.h / 2);
+      }
+
+      drawEntityWithLabel(actx, ARENA.p2, ARENA.tick * 0.25 + 1.5);
+      drawEntityWithLabel(actx, ARENA.p1, ARENA.tick * 0.25);
+
+      for (let i = ARENA.projectiles.length - 1; i >= 0; i--) {
+        const pr = ARENA.projectiles[i];
+        const dx = pr.tx - pr.x;
+        const dy = pr.ty - pr.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 28) {
+          pr.onHit();
+          ARENA.projectiles.splice(i, 1);
+          continue;
+        }
+        const spd = pr.radius > 20 ? 9.5 : 14;
+        pr.x += (dx / dist) * spd;
+        pr.y += (dy / dist) * spd;
+
+        actx.fillStyle = pr.color;
+        actx.beginPath();
+        actx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2);
+        actx.fill();
+        actx.fillStyle = '#fef08a';
+        actx.beginPath();
+        actx.arc(pr.x, pr.y, pr.radius * 0.55, 0, Math.PI * 2);
+        actx.fill();
+        emitParticles(pr.x, pr.y, '#f97316', pr.radius > 20 ? 5 : 2);
+      }
+
+      for (let i = ARENA.lightnings.length - 1; i >= 0; i--) {
+        const bolt = ARENA.lightnings[i];
+        bolt.life--;
+        if (bolt.life <= 0) {
+          ARENA.lightnings.splice(i, 1);
+          continue;
+        }
+        actx.fillStyle = '#1e293b';
+        actx.beginPath();
+        actx.arc(bolt.x, 22, 32, 0, Math.PI * 2);
+        actx.arc(bolt.x + 26, 24, 24, 0, Math.PI * 2);
+        actx.arc(bolt.x - 26, 24, 24, 0, Math.PI * 2);
+        actx.fill();
+
+        actx.strokeStyle = '#fef08a';
+        actx.lineWidth = 6.5;
+        actx.beginPath();
+        actx.moveTo(bolt.x, 28);
+        actx.lineTo(bolt.x - 18, (bolt.y + 28) * 0.45);
+        actx.lineTo(bolt.x + 16, (bolt.y + 28) * 0.68);
+        actx.lineTo(bolt.x, bolt.y);
+        actx.stroke();
+      }
+
+      for (let i = ARENA.particles.length - 1; i >= 0; i--) {
+        const pt = ARENA.particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life--;
+        if (pt.life <= 0) { ARENA.particles.splice(i, 1); continue; }
+        actx.fillStyle = pt.color;
+        actx.beginPath();
+        actx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        actx.fill();
+      }
+
+      for (let i = ARENA.popTexts.length - 1; i >= 0; i--) {
+        const pop = ARENA.popTexts[i];
+        pop.y -= 0.9;
+        pop.life--;
+        if (pop.life <= 0) { ARENA.popTexts.splice(i, 1); continue; }
+        actx.font = '900 17px "Be Vietnam Pro", sans-serif';
+        actx.textAlign = 'center';
+        actx.strokeStyle = '#0b0e1a';
+        actx.lineWidth = 4;
+        actx.strokeText(pop.text, pop.x, pop.y);
+        actx.fillStyle = pop.color;
+        actx.fillText(pop.text, pop.x, pop.y);
+      }
+
+      if (ARENA.koScene && ARENA.koScene.phase === 'ko_slam') {
+        const ko = ARENA.koScene;
+        ko.frame++;
+        ko.koScale = Math.max(1.0, ko.koScale * 0.86);
+        ko.shockR += 20;
+
+        if (ko.shockR < w * 0.85) {
+          actx.strokeStyle = `rgba(250, 204, 21, ${Math.max(0, 1 - ko.shockR / (w * 0.85))})`;
+          actx.lineWidth = 9;
+          actx.beginPath();
+          actx.arc(ko.loser.x, Math.min(h - 45, ko.loser.y), ko.shockR, 0, Math.PI * 2);
+          actx.stroke();
+        }
+
+        actx.save();
+        actx.translate(w / 2, h / 2);
+        actx.scale(ko.koScale, ko.koScale);
+        actx.font = '900 118px Impact, "Arial Black", sans-serif';
+        actx.textAlign = 'center';
+        actx.textBaseline = 'middle';
+        actx.lineWidth = 16;
+        actx.strokeStyle = '#7f1d1d';
+        actx.strokeText('K.O.', 0, 0);
+        actx.lineWidth = 6;
+        actx.strokeStyle = '#ef4444';
+        actx.strokeText('K.O.', 0, 0);
+
+        const koGrad = actx.createLinearGradient(0, -54, 0, 54);
+        koGrad.addColorStop(0, '#fef08a');
+        koGrad.addColorStop(0.5, '#facc15');
+        koGrad.addColorStop(1, '#dc2626');
+        actx.fillStyle = koGrad;
+        actx.fillText('K.O.', 0, 0);
+        actx.restore();
+
+        if (ko.frame >= 115) {
+          const won = ko.p1Won;
+          ARENA.koScene = null;
+          concludeBattle(won);
+          actx.restore();
+          return;
+        }
+      }
+
+      actx.restore();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function drawEntityWithLabel(ctx, playerObj, phase) {
+      ctx.save();
+      ctx.translate(playerObj.x, playerObj.y);
+      if (playerObj.charred) {
+        ctx.rotate(ARENA.tick * 0.18);
+      } else {
+        ctx.rotate(Math.max(-0.22, Math.min(0.25, playerObj.vy * 0.03)));
+      }
+      drawMythicalCreature(ctx, playerObj.creature, 0, 0, 0.56, phase, playerObj.charred);
+      ctx.restore();
+
+      ctx.font = '900 13px "Be Vietnam Pro", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = '#0b0e1a';
+      ctx.lineWidth = 3.5;
+      ctx.strokeText(playerObj.name, playerObj.x, playerObj.y - 38);
+      ctx.fillStyle = playerObj.charred ? '#ef4444' : '#facc15';
+      ctx.fillText(playerObj.name, playerObj.x, playerObj.y - 38);
+    }
+
+    function drawRoundedBox(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    /* =========================================================================
+       7. ĐỒNG BỘ PEERJS THỜI GIAN THỰC GIỮA ĐIỆN THOẠI HỌC SINH VÀ TV GIÁO VIÊN
+       ========================================================================= */
+    let p2pHost = null;
+    let p2pClient = null;
+    let clientConnection = null;
+    const localSyncBus = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('flappy_tulinh_bus_v4') : null;
+
+    function broadcastRoomPacket(packet) {
+      if (localSyncBus) localSyncBus.postMessage(packet);
+      if (p2pHost && p2pHost.connections) {
+        Object.values(p2pHost.connections).forEach(list => {
+          list.forEach(conn => { if (conn.open) conn.send(packet); });
+        });
+      }
+    }
+
+    function resolveStudentSlot(msg) {
+      if (msg && typeof msg.clientId === 'string') {
+        const byId = STATE.connectedPhones.findIndex(x => x.clientId === msg.clientId);
+        if (byId >= 0) return byId === 0 ? 1 : 2;
+      }
+      if (msg && msg.name) {
+        const byName = STATE.connectedPhones.findIndex(x => x.name === msg.name);
+        if (byName >= 0) return byName === 0 ? 1 : 2;
+      }
+      return 1;
+    }
+
+    function initTeacherP2PHost() {
+      markPinUsed(STATE.pin);
+      try {
+        localStorage.setItem('flappy_tulinh_room_' + STATE.pin, JSON.stringify({ pin: STATE.pin, questions: STATE.questions }));
+      } catch (e) {}
+      broadcastRoomPacket({ type: 'QUIZ_DATA', pin: STATE.pin, questions: STATE.questions });
+
+      const statusEl = document.getElementById('p2pStatusText');
+      if (typeof Peer === 'undefined') {
+        statusEl.textContent = `🟢 Phòng ${STATE.pin} đã mở (Đồng bộ nội bộ)!`;
+        return;
+      }
+
+      if (p2pHost) {
+        try { p2pHost.destroy(); } catch (e) {}
+        p2pHost = null;
+      }
+
+      try {
+        p2pHost = new Peer('flappy-tulinh-' + STATE.pin);
+        p2pHost.on('open', () => {
+          statusEl.textContent = `🟢 Trạm PeerJS phòng ${STATE.pin} đã mở! Đang chờ điện thoại học sinh...`;
+        });
+        p2pHost.on('connection', (conn) => {
+          conn.on('open', () => {
+            conn.send({ type: 'QUIZ_DATA', pin: STATE.pin, questions: STATE.questions });
+          });
+          conn.on('data', (msg) => {
+            if (!msg || msg.pin !== STATE.pin) return;
+            if (msg.type === 'STUDENT_HELLO') {
+              registerPhoneStudent(msg.student);
+              conn.send({ type: 'QUIZ_DATA', pin: STATE.pin, questions: STATE.questions });
+            } else if (msg.type === 'PHONE_FLAP') {
+              const slot = resolveStudentSlot(msg);
+              if (!ARENA.running) { openTab('tv'); startOrRestartBattle(); }
+              flapBird(slot);
+            } else if (msg.type === 'PHONE_ANSWER') {
+              const slot = resolveStudentSlot(msg);
+              if (!ARENA.running) { openTab('tv'); startOrRestartBattle(); }
+              steerBirdToAnswer(slot, msg.ansIdx);
+            } else if (msg.type === 'SCORE_REPORT' && msg.record) {
+              saveLeaderboardEntry(msg.record);
+            }
+          });
+        });
+      } catch (e) {}
+    }
+
+    function registerPhoneStudent(stu) {
+      if (!stu || !stu.name) return;
+      const cleanName = stu.name.trim();
+      const cleanClass = (stu.className || '').trim() || '5A1';
+      const cid = stu.clientId || `${cleanName.toLowerCase()}__${cleanClass.toLowerCase()}`;
+
+      const idx = STATE.connectedPhones.findIndex(x =>
+        (x.clientId && x.clientId === cid) ||
+        (x.name.toLowerCase() === cleanName.toLowerCase() && x.className.toLowerCase() === cleanClass.toLowerCase())
+      );
+
+      const entry = {
+        clientId: cid,
+        name: cleanName,
+        className: cleanClass,
+        creature: CREATURE_META[stu.creature] ? stu.creature : 'dragon'
+      };
+
+      if (idx >= 0) STATE.connectedPhones[idx] = entry;
+      else STATE.connectedPhones.push(entry);
+
+      document.getElementById('connectedNum').textContent = STATE.connectedPhones.length;
+      document.getElementById('connectedBadges').innerHTML = STATE.connectedPhones.map((s, pos) =>
+        `<span style="display:inline-block; background:#1a213b; border:1px solid #10b981; color:#6ee7b7; padding:3px 9px; border-radius:99px; margin:3px 4px 0 0; font-weight:800;">📱 ${escapeHtml(s.name)} (${escapeHtml(s.className)}) • P${pos + 1}</span>`
+      ).join('');
+
+      if (STATE.connectedPhones.length === 1) {
+        ARENA.p1.name = entry.name;
+        ARENA.p1.className = entry.className;
+        ARENA.p1.creature = entry.creature;
+        document.getElementById('hudP1Title').textContent = `🔥 ${ARENA.p1.name} (${CREATURE_META[ARENA.p1.creature].name})`;
+      } else if (STATE.connectedPhones.length >= 2) {
+        const s2 = STATE.connectedPhones[1];
+        ARENA.p2.name = s2.name;
+        ARENA.p2.creature = s2.creature;
+        document.getElementById('hudP2Title').textContent = `⚔️ ${ARENA.p2.name} (${CREATURE_META[ARENA.p2.creature].name})`;
+      }
+      showToast(`📱 ${entry.name} (${entry.className}) đã kết nối vào phòng ${STATE.pin}!`);
+    }
+
+    let studentClientId = '';
+    function getOrCreateStudentClientId() {
+      if (studentClientId) return studentClientId;
+      studentClientId = 'stu_' + Math.random().toString(36).slice(2, 9);
+      return studentClientId;
+    }
+
+    function connectStudentPin() {
+      const pinVal = document.getElementById('inputStuPin').value.trim().toUpperCase();
+      if (pinVal.length !== 4) {
+        showToast('⚠️ Vui lòng nhập đúng Mã PIN gồm 4 ký tự!');
+        return;
+      }
+      STATE.pin = pinVal;
+      syncPinDisplays();
+
+      const cached = localStorage.getItem('flappy_tulinh_room_' + pinVal);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+            STATE.questions = parsed.questions;
+            renderTeacherQuestions();
+            updateDamageSummary();
+          }
+        } catch (e) {}
+      }
+
+      const stuObj = {
+        clientId: getOrCreateStudentClientId(),
+        name: document.getElementById('inputStuName').value.trim() || 'Minh Anh',
+        className: document.getElementById('inputStuClass').value.trim() || '5A1',
+        creature: STATE.p1Creature
+      };
+
+      updateRemotePhoneControllerUI(STATE.questions[0], 0);
+      if (localSyncBus) localSyncBus.postMessage({ type: 'STUDENT_HELLO', pin: pinVal, student: stuObj });
+
+      if (typeof Peer !== 'undefined') {
+        if (p2pClient) { try { p2pClient.destroy(); } catch (e) {} }
+        try {
+          p2pClient = new Peer();
+          p2pClient.on('open', () => {
+            const conn = p2pClient.connect('flappy-tulinh-' + pinVal, { reliable: true });
+            clientConnection = conn;
+            conn.on('open', () => {
+              conn.send({ type: 'STUDENT_HELLO', pin: pinVal, student: stuObj });
+              document.getElementById('roomSyncStatus').innerHTML = `🟢 Đã kết nối trực tiếp tới Phòng TV <strong>${pinVal}</strong>!`;
+              showToast(`✅ Kết nối thành công tới Phòng ${pinVal}!`);
+            });
+            conn.on('data', (msg) => {
+              if (!msg) return;
+              if (msg.type === 'QUIZ_DATA' && Array.isArray(msg.questions)) {
+                STATE.questions = msg.questions;
+                renderTeacherQuestions();
+                updateDamageSummary();
+                updateRemotePhoneControllerUI(STATE.questions[0], 0);
+                document.getElementById('roomSyncStatus').innerHTML = `🟢 Đã đồng bộ ${STATE.questions.length} câu hỏi từ Phòng <strong>${pinVal}</strong>!`;
+              } else if (msg.type === 'QUESTION_SYNC' && msg.question) {
+                updateRemotePhoneControllerUI(msg.question, msg.qIndex);
+              }
+            });
+          });
+        } catch (e) {}
+      }
+    }
+
+    function updateRemotePhoneControllerUI(qObj, qIdx) {
+      if (!qObj) return;
+      const idxText = typeof qIdx === 'number' ? `Câu ${qIdx + 1}/${STATE.questions.length}` : `Phòng PIN: ${STATE.pin}`;
+      document.getElementById('remoteQuestionBadge').textContent = `${idxText} • Đã đồng bộ TV`;
+      document.getElementById('remoteQuestionTitle').textContent = qObj.q;
+      document.getElementById('remoteAbcdGrid').innerHTML = qObj.options.map((opt, idx) => `
+        <button class="remote-ans-btn" onpointerdown="sendRemoteAnswer(${idx})">
+          <span style="color:#facc15;">${['A', 'B', 'C', 'D'][idx]}.</span> ${escapeHtml(opt)}
+        </button>
+      `).join('');
+    }
+
+    function sendRemoteFlap() {
+      const stuName = document.getElementById('inputStuName').value.trim() || 'Minh Anh';
+      const cid = getOrCreateStudentClientId();
+      triggerSfx('flap');
+      if (clientConnection && clientConnection.open) {
+        clientConnection.send({ type: 'PHONE_FLAP', pin: STATE.pin, name: stuName, clientId: cid });
+      }
+      if (localSyncBus) {
+        localSyncBus.postMessage({ type: 'PHONE_FLAP', pin: STATE.pin, name: stuName, clientId: cid });
+      }
+      if (ARENA.running) flapBird(1);
+    }
+
+    function sendRemoteAnswer(ansIdx) {
+      const stuName = document.getElementById('inputStuName').value.trim() || 'Minh Anh';
+      const cid = getOrCreateStudentClientId();
+      triggerSfx('flap');
+      if (clientConnection && clientConnection.open) {
+        clientConnection.send({ type: 'PHONE_ANSWER', pin: STATE.pin, name: stuName, clientId: cid, ansIdx });
+      }
+      if (localSyncBus) {
+        localSyncBus.postMessage({ type: 'PHONE_ANSWER', pin: STATE.pin, name: stuName, clientId: cid, ansIdx });
+      }
+      if (ARENA.running) steerBirdToAnswer(1, ansIdx);
+    }
+
+    if (localSyncBus) {
+      localSyncBus.onmessage = (ev) => {
+        const msg = ev.data;
+        if (!msg || msg.pin !== STATE.pin) return;
+        if (msg.type === 'STUDENT_HELLO') {
+          registerPhoneStudent(msg.student);
+          localSyncBus.postMessage({ type: 'QUIZ_DATA', pin: STATE.pin, questions: STATE.questions });
+        } else if (msg.type === 'QUIZ_DATA' && Array.isArray(msg.questions)) {
+          STATE.questions = msg.questions;
+          renderTeacherQuestions();
+          updateDamageSummary();
+        } else if (msg.type === 'QUESTION_SYNC' && msg.question) {
+          updateRemotePhoneControllerUI(msg.question, msg.qIndex);
+        } else if (msg.type === 'PHONE_FLAP') {
+          const slot = resolveStudentSlot(msg);
+          if (!ARENA.running) { openTab('tv'); startOrRestartBattle(); }
+          flapBird(slot);
+        } else if (msg.type === 'PHONE_ANSWER') {
+          const slot = resolveStudentSlot(msg);
+          if (!ARENA.running) { openTab('tv'); startOrRestartBattle(); }
+          steerBirdToAnswer(slot, msg.ansIdx);
+        } else if (msg.type === 'SCORE_REPORT' && msg.record) {
+          saveLeaderboardEntry(msg.record);
+        }
+      };
+    }
+
+    /* =========================================================================
+       8. ĐIỀU HƯỚNG TAB, CHỌN NHÂN VẬT, BẢNG THÀNH TÍCH & XUẤT .CSV
+       ========================================================================= */
+    function openTab(tabName) {
+      ['Student', 'Teacher', 'Tv', 'Leaderboard'].forEach(name => {
+        document.getElementById('tab' + name).classList.add('hidden');
+        document.getElementById('nav' + name).classList.remove('active');
+      });
+      const cap = tabName.charAt(0).toUpperCase() + tabName.slice(1);
+      document.getElementById('tab' + cap).classList.remove('hidden');
+      document.getElementById('nav' + cap).classList.add('active');
+
+      if (tabName === 'tv') {
+        if (!ARENA.running) startOrRestartBattle();
+      } else {
+        ARENA.running = false;
+        clearInterval(ARENA.timerInterval);
+      }
+
+      if (tabName === 'teacher') initTeacherP2PHost();
+      if (tabName === 'leaderboard') renderLeaderboardTable();
+    }
+
+    function selectGameMode(mode) {
+      STATE.mode = mode;
+      ['Solo', 'Remote', 'Pvp'].forEach(m => {
+        document.getElementById('modeCard' + m).classList.toggle('selected', m.toLowerCase() === mode);
+      });
+      document.getElementById('aiDiffWrap').classList.toggle('hidden', mode !== 'solo');
+      document.getElementById('phoneGamepadPanel').classList.toggle('hidden', mode !== 'remote');
+      document.getElementById('p2SelectorBar').classList.toggle('hidden', mode !== 'pvp');
+
+      if (mode === 'remote') {
+        updateRemotePhoneControllerUI(STATE.questions[0], 0);
+        connectStudentPin();
+      }
+    }
+
+    function chooseP1Creature(type) {
+      STATE.p1Creature = type;
+      ['dragon', 'crane', 'phoenix', 'eagle'].forEach(t => {
+        document.getElementById('card_' + t).classList.toggle('selected', t === type);
+      });
+    }
+
+    function chooseP2Creature(type) {
+      STATE.p2Creature = type;
+      ['dragon', 'crane', 'phoenix', 'eagle'].forEach(t => {
+        const btn = document.getElementById('p2Btn_' + t);
+        if (btn) btn.className = t === type ? 'btn btn-cyan' : 'btn btn-dark';
+      });
+    }
+
+    function launchBattleFromLobby() {
+      const name = document.getElementById('inputStuName').value.trim();
+      const cls = document.getElementById('inputStuClass').value.trim();
+      const pin = document.getElementById('inputStuPin').value.trim().toUpperCase();
+
+      if (!name || !cls) {
+        showToast('⚠️ Vui lòng nhập đầy đủ Họ và tên học sinh và Lớp!');
+        return;
+      }
+      if (pin.length !== 4) {
+        showToast('⚠️ Mã PIN phòng thi phải gồm đúng 4 ký tự!');
+        return;
+      }
+
+      STATE.pin = pin;
+      syncPinDisplays();
+      if (STATE.mode === 'remote') {
+        connectStudentPin();
+      }
+      openTab('tv');
+      startOrRestartBattle();
+    }
+
+    function startOrRestartBattle() {
+      const p1Name = document.getElementById('inputStuName').value.trim() || 'Minh Anh';
+      const p1Class = document.getElementById('inputStuClass').value.trim() || '5A1';
+      const secondCreature = STATE.mode === 'pvp'
+        ? STATE.p2Creature
+        : (STATE.p1Creature === 'phoenix' ? 'dragon' : 'phoenix');
+
+      ARENA.running = true;
+      ARENA.qIndex = 0;
+      ARENA.damagePerQ = Math.ceil(1000 / Math.max(1, STATE.questions.length));
+      ARENA.p1TotalMs = 0;
+      ARENA.koScene = null;
+      ARENA.projectiles = [];
+      ARENA.lightnings = [];
+      ARENA.particles = [];
+      ARENA.popTexts = [];
+
+      ARENA.p1 = {
+        name: p1Name,
+        className: p1Class,
+        creature: STATE.p1Creature,
+        x: 145, y: 175, vy: 0, targetGateIdx: null,
+        hp: 1000, score: 0, correct: 0, charred: false
+      };
+
+      ARENA.p2 = {
+        name: STATE.mode === 'pvp' ? 'Người Chơi 2' : `${CREATURE_META[secondCreature].name} (Boss AI)`,
+        creature: secondCreature,
+        x: 230, y: 270, vy: 0, targetGateIdx: null,
+        hp: 1000, score: 0, correct: 0, charred: false
+      };
+
+      document.getElementById('hudP1Title').textContent = `🔥 ${ARENA.p1.name} (${CREATURE_META[ARENA.p1.creature].name})`;
+      document.getElementById('hudP2Title').textContent = `⚔️ ${ARENA.p2.name}`;
+      document.getElementById('btnP2FlapControl').classList.toggle('hidden', STATE.mode !== 'pvp');
+
+      refreshDuelHud();
+      spawnAnswerGatesForCurrentQuestion();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function concludeBattle(p1Won) {
+      ARENA.running = false;
+      clearInterval(ARENA.timerInterval);
+      triggerSfx('victory');
+
+      const total = STATE.questions.length;
+      const avgSec = (ARENA.p1TotalMs / Math.max(1, total) / 1000).toFixed(2);
+      const winnerName = p1Won ? ARENA.p1.name : ARENA.p2.name;
+
+      document.getElementById('summaryEmoji').textContent = p1Won ? '🏆' : '💥';
+      document.getElementById('summaryHeadline').textContent = `K.O.! ${winnerName.toUpperCase()} CHIẾN THẮNG!`;
+      document.getElementById('summarySubtitle').textContent = `${ARENA.p1.name} (${ARENA.p1.className}) trả lời đúng ${ARENA.p1.correct}/${total} câu với tốc độ trung bình ${avgSec} giây/câu.`;
+      document.getElementById('sumScore').textContent = ARENA.p1.score;
+      document.getElementById('sumAccuracy').textContent = `${ARENA.p1.correct}/${total}`;
+      document.getElementById('sumSpeed').textContent = `${avgSec}s`;
+
+      const record = {
+        name: ARENA.p1.name,
+        className: ARENA.p1.className,
+        creature: CREATURE_META[ARENA.p1.creature].name,
+        pin: STATE.pin,
+        accuracy: `${ARENA.p1.correct}/${total}`,
+        avgSpeed: `${avgSec}s`,
+        score: ARENA.p1.score,
+        won: p1Won
+      };
+
+      saveLeaderboardEntry(record);
+      if (clientConnection && clientConnection.open) {
+        clientConnection.send({ type: 'SCORE_REPORT', pin: STATE.pin, record });
+      }
+      if (localSyncBus) localSyncBus.postMessage({ type: 'SCORE_REPORT', pin: STATE.pin, record });
+
+      document.getElementById('matchSummaryModal').classList.remove('hidden');
+    }
+
+    function replayAfterSummary() {
+      document.getElementById('matchSummaryModal').classList.add('hidden');
+      startOrRestartBattle();
+    }
+
+    function goLeaderboardAfterSummary() {
+      document.getElementById('matchSummaryModal').classList.add('hidden');
+      openTab('leaderboard');
+    }
+
+    function saveLeaderboardEntry(rec) {
+      STATE.leaderboard.push(rec);
+      STATE.leaderboard.sort((a, b) => b.score - a.score);
+      localStorage.setItem('flappy_tulinh_leaderboard_v3', JSON.stringify(STATE.leaderboard));
+      renderLeaderboardTable();
+    }
+
+    function renderLeaderboardTable() {
+      const tbody = document.getElementById('leaderboardTableBody');
+      if (STATE.leaderboard.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#94a3b8; padding:26px;">Chưa có dữ liệu thi đấu. Hãy vào tab Học Sinh Vào Đấu để bắt đầu trận đầu tiên!</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = STATE.leaderboard.map((r, i) => {
+        const medal = i === 0 ? '🥇 #1' : i === 1 ? '🥈 #2' : i === 2 ? '🥉 #3' : `#${i + 1}`;
+        return `
+          <tr>
+            <td style="font-weight:900; color:#facc15;">${medal}</td>
+            <td style="font-weight:800;">${escapeHtml(r.name)}</td>
+            <td>${escapeHtml(r.className)}</td>
+            <td>${escapeHtml(r.creature)}</td>
+            <td style="font-weight:900; color:#ec4899;">${escapeHtml(r.pin)}</td>
+            <td style="color:#34d399; font-weight:800;">${escapeHtml(r.accuracy)}</td>
+            <td style="color:#38bdf8;">${escapeHtml(r.avgSpeed)}</td>
+            <td style="font-weight:900; color:#facc15;">${r.score}</td>
+            <td>${r.won ? '🏆 K.O. Chiến thắng' : '⚔️ Hoàn thành'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportLeaderboardCsv() {
+      if (STATE.leaderboard.length === 0) {
+        showToast('⚠️ Chưa có dữ liệu thành tích để xuất file!');
+        return;
+      }
+      const csvLines = [
+        ['Hang', 'Ho Ten', 'Lop', 'Linh Thu', 'Ma PIN', 'So Cau Dung', 'Toc Do TB', 'Diem So'].join(','),
+        ...STATE.leaderboard.map((r, i) => [i + 1, `"${r.name}"`, `"${r.className}"`, `"${r.creature}"`, r.pin, r.accuracy, r.avgSpeed, r.score].join(','))
+      ];
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Bang_Thanh_Tich_Tu_Linh_${STATE.pin}.csv`;
+      a.click();
+      showToast('📊 Đã xuất file bảng điểm .CSV!');
+    }
+
+    function clearLeaderboardHistory() {
+      STATE.leaderboard = [];
+      localStorage.removeItem('flappy_tulinh_leaderboard_v3');
+      renderLeaderboardTable();
+      showToast('🗑️ Đã xóa lịch sử bảng thành tích!');
+    }
+
+    function toggleTvFullscreen() {
+      document.body.classList.toggle('tv-fullscreen');
+      showToast(document.body.classList.contains('tv-fullscreen') ? '📺 Đã bật chế độ Toàn Màn Hình TV!' : '💻 Đã thoát chế độ Toàn Màn Hình TV.');
+    }
+
+    /* =========================================================================
+       9. MÃ PIN 4 KÝ TỰ CHỐNG TRÙNG LẶP & MÃ QR SIÊU NHẠY
+       ========================================================================= */
+    function generatePin4() {
+      const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const used = new Set([STATE.pin, ...getUsedPins()]);
+      for (let attempt = 0; attempt < 200; attempt++) {
+        let out = '';
+        for (let i = 0; i < 4; i++) out += alphabet[Math.floor(Math.random() * alphabet.length)];
+        if (!used.has(out)) {
+          markPinUsed(out);
+          return out;
+        }
+      }
+      const fallback = (Date.now().toString(36).slice(-2) + alphabet[Math.floor(Math.random() * alphabet.length)] + alphabet[Math.floor(Math.random() * alphabet.length)]).toUpperCase().slice(0, 4);
+      markPinUsed(fallback);
+      return fallback;
+    }
+
+    function getShortShareUrl() {
+      const cleanBase = window.location.href.split('#')[0].split('?')[0];
+      const safeBase = (!cleanBase || cleanBase.startsWith('about:') || cleanBase.startsWith('blob:') || cleanBase.startsWith('data:'))
+        ? 'https://thaothao1990.github.io/dautruonglinhthu/'
+        : cleanBase;
+      return `${safeBase}?pin=${STATE.pin}`;
+    }
+
+    function syncPinDisplays() {
+      document.getElementById('badgeCurrentPin').textContent = STATE.pin;
+      document.getElementById('inputStuPin').value = STATE.pin;
+      document.getElementById('teacherPinDisplay').textContent = STATE.pin;
+      document.getElementById('zoomModalPin').textContent = STATE.pin;
+      document.getElementById('tvHeaderPin').textContent = STATE.pin;
+
+      const shortUrl = getShortShareUrl();
+      document.getElementById('teacherShortUrlText').textContent = shortUrl;
+
+      renderQrGraphic('teacherQrBox', shortUrl, 210);
+      renderQrGraphic('zoomQrBox', shortUrl, 340);
+    }
+
+    function renderQrGraphic(elementId, text, size) {
+      const container = document.getElementById(elementId);
+      if (!container) return;
+      container.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(container, {
+          text,
+          width: size,
+          height: size,
+          colorDark: '#000000',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    }
+
+    function createNewRoomPin() {
+      STATE.pin = generatePin4();
+      STATE.connectedPhones = [];
+      document.getElementById('connectedNum').textContent = '0';
+      document.getElementById('connectedBadges').textContent = 'Chưa có học sinh kết nối từ điện thoại.';
+      syncPinDisplays();
+      initTeacherP2PHost();
+      showToast(`🔄 Đã cấp Mã PIN phòng thi mới (không trùng lặp): ${STATE.pin}`);
+    }
+
+    function updateDamageSummary() {
+      const count = STATE.questions.length;
+      const dmg = Math.ceil(1000 / Math.max(1, count));
+      document.getElementById('teacherQuizSummary').textContent =
+        `Cân bằng máu: 1000 HP ÷ ${count} câu = ${dmg} HP/câu`;
+    }
+
+    function renderTeacherQuestions() {
+      const box = document.getElementById('teacherQuestionsBox');
+      box.innerHTML = STATE.questions.map((item, idx) => `
+        <div class="q-card">
+          <div style="font-weight:800; color:#ffffff;">Câu ${idx + 1}: ${escapeHtml(item.q)}</div>
+          <div class="q-opts-grid">
+            ${item.options.map((opt, oi) => `
+              <div class="q-opt ${oi === item.correct ? 'correct' : ''}">
+                ${['A', 'B', 'C', 'D'][oi]}. ${escapeHtml(opt)} ${oi === item.correct ? '✓' : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function onWordFileSelected(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const extracted = await extractQuestionsFromDocx(file);
+        if (extracted.length === 0) {
+          showToast('⚠️ Không tìm thấy câu hỏi trắc nghiệm hợp lệ trong file Word!');
+          return;
+        }
+        STATE.questions = extracted;
+        STATE.pin = generatePin4();
+        STATE.connectedPhones = [];
+        document.getElementById('connectedNum').textContent = '0';
+        document.getElementById('connectedBadges').textContent = 'Chưa có học sinh kết nối từ điện thoại.';
+        renderTeacherQuestions();
+        updateDamageSummary();
+        syncPinDisplays();
+        initTeacherP2PHost();
+        showToast(`✅ Đã nạp ${extracted.length} câu hỏi từ file Word! Mã PIN: ${STATE.pin}`);
+      } catch (err) {
+        showToast('❌ Lỗi đọc file Word (.docx). Hãy kiểm tra định dạng tệp!');
+      }
+      event.target.value = '';
+    }
+
+    function openQrZoomModal() {
+      document.getElementById('qrZoomModal').classList.remove('hidden');
+    }
+
+    function closeQrZoomModal() {
+      document.getElementById('qrZoomModal').classList.add('hidden');
+    }
+
+    function downloadQrPng() {
+      const qrBox = document.getElementById('teacherQrBox');
+      const img = qrBox ? qrBox.querySelector('img') : null;
+      const cvs = qrBox ? qrBox.querySelector('canvas') : null;
+      const dataUrl = (img && img.src && img.src.startsWith('data:')) ? img.src : (cvs ? cvs.toDataURL('image/png') : null);
+      if (!dataUrl) {
+        showToast('⚠️ Chưa tạo xong ảnh QR!');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `Ma_QR_Phong_${STATE.pin}.png`;
+      a.click();
+      showToast(`⬇️ Đã tải ảnh QR phòng ${STATE.pin} (.PNG)!`);
+    }
+
+    function copyRoomLink() {
+      const link = getShortShareUrl();
+      const ta = document.createElement('textarea');
+      ta.value = link;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(`📋 Đã sao chép link: ${link}`);
+    }
+
+    function showToast(message) {
+      const box = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      div.className = 'toast-msg';
+      div.textContent = message;
+      box.appendChild(div);
+      setTimeout(() => div.remove(), 3500);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      animateCharacterCards();
+      renderTeacherQuestions();
+      updateDamageSummary();
+      renderLeaderboardTable();
+
+      const params = new URLSearchParams(window.location.search);
+      const urlPin = params.get('pin');
+      if (urlPin && urlPin.trim().length >= 4) {
+        STATE.pin = urlPin.trim().slice(0, 4).toUpperCase();
+        markPinUsed(STATE.pin);
+        syncPinDisplays();
+        connectStudentPin();
+      } else {
+        markPinUsed(STATE.pin);
+        syncPinDisplays();
+        initTeacherP2PHost();
+      }
+    });
+  </script>
+</body>
+</html>
